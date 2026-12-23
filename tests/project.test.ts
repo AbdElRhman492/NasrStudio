@@ -8,7 +8,7 @@ const { HOME } = await import('../core/files');
 const { isAllowedHost } = await import('../core/capture/host-guard');
 const { flatten, pickLabels } = await import('../core/labels');
 const { initProject } = await import('../core/project/init');
-const { loadProject, pickProject, listProjects } = await import('../core/project/load');
+const { loadProject, ownProjects, pickProject, listProjects } = await import('../core/project/load');
 const { ProjectFileSchema, directionOf } = await import('../core/project/schema');
 const { ThemeFileSchema, contrastRows, resolveTheme } = await import('../core/project/theme');
 const { contrast } = await import('../core/project/color');
@@ -23,6 +23,8 @@ describe('a new project', () => {
     const project = await loadProject('shop');
     expect(project).toMatchObject({ name: 'My Shop', repoDir: join(root, 'my-app'), sound: 'silent', approvals: true, direction: 'ltr' });
     expect([listProjects(), pickProject(undefined)]).toEqual([['shop'], 'shop']);
+    for (const id of ['demo', 'demo-ar']) put(join(root, `projects/${id}/project.json`), {});
+    expect([ownProjects(), pickProject(undefined)]).toEqual([['shop'], 'shop']);
     expect(() => initProject('shop', { repo: 'my-app', url: 'http://localhost:3000' })).toThrow(/already there/);
   });
   it('is refused for a live site, and leaves nothing behind', () => {

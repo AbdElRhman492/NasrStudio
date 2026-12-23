@@ -49,7 +49,7 @@ const project = (p: BoardProject) => {
   return `<section style="--accent:${p.accent}">
   <div class="top"><h1>${esc(p.name)}</h1><p>${studied}${all.length === 0 ? 'No episodes yet.' : `${done} of ${all.length} episodes finished.`}</p>
   ${waiting.length > 0 ? `<p class="call">Waiting for you: ${waiting.map((e) => `<a href="#${esc(e.id)}">${esc(e.title)}</a>`).join(', ')}</p>` : ''}</div>
-  ${p.series.map((s) => `<h2 ${words}>${esc(s.title)}</h2>${s.episodes.map((e) => episode(e, words)).join('')}`).join('')}
+  ${p.series.map((s) => `<h2><bdi>${esc(s.title)}</bdi></h2>${s.episodes.map((e) => episode(e, words)).join('')}`).join('')}
 </section>`;
 };
 

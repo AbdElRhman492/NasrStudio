@@ -50,11 +50,18 @@ export const projectOfEpisode = (id: string): Promise<Project> => loadProject(re
 /** The examples that come with the studio. */
 const EXAMPLES = ['demo', 'demo-ar'];
 
-/** With a single project there is nothing to choose. The examples only count when there is nothing else. */
+/** Your projects. As long as there are none, the examples stand in for them. */
+export const ownProjects = (): string[] => {
+  const all = listProjects();
+  const yours = all.filter((p) => !EXAMPLES.includes(p));
+  return yours.length > 0 ? yours : all;
+};
+
+/** With a single project there is nothing to choose, and without any it is the first example. */
 export const pickProject = (asked: string | undefined): string => {
   if (asked) return asked;
-  const yours = listProjects().filter((p) => !EXAMPLES.includes(p));
-  if (yours.length === 0) return 'demo';
+  const yours = ownProjects();
+  if (yours.length === 0 || EXAMPLES.includes(yours[0]!)) return 'demo';
   if (yours.length > 1) throw new Error(`Say which project: ${yours.join(', ')}`);
   return yours[0]!;
 };

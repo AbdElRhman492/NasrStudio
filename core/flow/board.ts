@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { ROOT, outputFile, writeText } from '../files';
-import { listProjects, loadProject, type Project } from '../project/load';
+import { loadProject, ownProjects, type Project } from '../project/load';
 import { checkPlan, featuresOf, hasPlan, hasStudy, readStudy } from '../study/check';
 import { episodesIn } from '../study/stale';
 import { boardPage, type BoardEpisode, type BoardProject } from './board-page';
@@ -46,10 +46,8 @@ const projectOf = async (p: Project): Promise<BoardProject> => {
 };
 
 export const updateBoard = async (): Promise<string> => {
-  const ids = listProjects();
-  const shownIds = ids.length > 1 ? ids.filter((id) => id !== 'demo') : ids;
   const projects: BoardProject[] = [];
-  for (const id of shownIds) projects.push(await projectOf(await loadProject(id)));
+  for (const id of ownProjects()) projects.push(await projectOf(await loadProject(id)));
   writeText(BOARD, boardPage(projects));
   return BOARD;
 };
