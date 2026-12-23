@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../schemas/voice.schema.json",
+  "schemaVersion": 1,
+  "id": "mac",
+  "name": "Majed, from macOS",
+  "provider": "command",
+  "run": ["say", "-v", "Majed", "-r", "165", "-f", "{textFile}", "-o", "{out}"],
+  "ext": "aiff"
+}

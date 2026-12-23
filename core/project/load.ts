@@ -47,10 +47,13 @@ export const loadProject = async (id: string): Promise<Project> => {
 /** The project an episode belongs to. The script itself says which one. */
 export const projectOfEpisode = (id: string): Promise<Project> => loadProject(readScenario(id).project);
 
-/** With a single project there is nothing to choose. `demo` only counts when it is the only one. */
+/** The examples that come with the studio. */
+const EXAMPLES = ['demo', 'demo-ar'];
+
+/** With a single project there is nothing to choose. The examples only count when there is nothing else. */
 export const pickProject = (asked: string | undefined): string => {
   if (asked) return asked;
-  const yours = listProjects().filter((p) => p !== 'demo');
+  const yours = listProjects().filter((p) => !EXAMPLES.includes(p));
   if (yours.length === 0) return 'demo';
   if (yours.length > 1) throw new Error(`Say which project: ${yours.join(', ')}`);
   return yours[0]!;

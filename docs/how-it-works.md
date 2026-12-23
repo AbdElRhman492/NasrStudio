@@ -1,0 +1,75 @@
+# How it works
+
+An agent is good at reading code and writing. It is bad at knowing when it is wrong. So the work is divided: the agent writes files, and the studio checks every one of them against something real.
+
+```text
+your code ──> study ──> plan ──> script ──> rehearsal ──> recording ──> film ──> checks ──> release
+              │         │        │           │             │                       │
+   quotes are looked    │        │     every step runs     the result has to     more than 20
+   up in your files     │        │     on the real app     be on the page        measurements
+                  every feature  names come from
+                  has a place    your dictionary
+```
+
+## The study
+
+For each feature the agent writes the steps a person takes and the rules that apply. Every one carries evidence: a file, and a piece of that file. `pnpm studio study` opens each file and looks for the quote. It also checks that every button name exists in your app, and that no page of the app was forgotten.
+
+A quote that exists can still be misunderstood, so the next prompt goes through the study again and tries to prove it wrong.
+
+## The script
+
+A script never contains coordinates, and never waits for a number of seconds. It says "press the button called New order, until the New order dialog is open". If there are two such buttons, or none, the studio stops and shows you the page.
+
+## The recording
+
+The studio opens your app in a real browser and runs the steps at a human pace. The picture is recorded in 4K while every press, field and page change is written down with its exact time and place in `events.json`. The cursor is not in the recording. It is drawn later, so it can move the way a calm hand does.
+
+At the end comes the **proof**: the result has to be readable on the page. With `afterReload`, the page is loaded again first, which proves that your app saved it.
+
+If anything fails, there is no film, and the last good recording stays where it was.
+
+## The film
+
+The script and the recording become a timeline: when the camera moves, what is lit, which words are on the screen. Waiting is cut out, and typing is shortened. Reading time is worked out from the length of each caption. If there is speech, the picture waits for the words, and the words wait for the hand.
+
+[Remotion](https://www.remotion.dev) draws every frame from that timeline. The same script and recording give the same film each time.
+
+Sound is mixed after the picture, so changing it never means rendering again.
+
+## The checks
+
+`pnpm studio qa <episode>` measures the finished file and draws a sheet of pictures. Among other things:
+
+- the size, frame rate, colors and format
+- no black picture, and no stop without a reason
+- enough time to read each caption
+- the cursor on the element at every press
+- a camera that is smooth, and rests between moves
+- loudness at -16 LUFS, and sound that is as long as the picture
+- that the film, the timeline, the script and the recording all belong together
+
+What it cannot measure is whether the film is any good. That is why a person sees the script before filming, and the film before it is released.
+
+## The stages
+
+`pnpm studio episode <episode>` goes from stage to stage and remembers where it is. Nothing is repeated without a reason:
+
+| You change | It does again |
+|---|---|
+| The zoom, or how long a step stays | The film |
+| A caption | The rehearsal, your approval, and the film. In a voiced film also that one sentence |
+| What a step does | The rehearsal, the recording, and the film |
+| A color in the theme | The film |
+
+If the computer goes to sleep half way, run the same command again.
+
+## The folders
+
+| | |
+|---|---|
+| `core/` | The engine. It knows nothing about your app |
+| `projects/<id>/` | Everything about one app |
+| `episodes/<id>/` | Everything about one film |
+| `releases/` | Finished films with `.srt` and `.vtt` subtitles |
+| `status/` | The overview page and pictures of your pages |

@@ -1,0 +1,27 @@
+name: Something does not work
+description: A command failed, or a film came out wrong
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Leave out anything private, such as pictures of your app or the contents of .env.
+    validations: { required: true }
+  - type: textarea
+    id: command
+    attributes:
+      label: The command, and its whole message
+      render: text
+    validations: { required: true }
+  - type: textarea
+    id: doctor
+    attributes:
+      label: The output of `pnpm studio doctor`
+      render: text
+    validations: { required: true }
+  - type: dropdown
+    id: example
+    attributes:
+      label: Does it also happen with the example, `pnpm studio episode first-sale`?
+      options: ["Yes", "No", "I did not try"]
+    validations: { required: true }

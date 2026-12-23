@@ -19,7 +19,7 @@
     },
     {
       "id": "name", "action": "fill",
-      "caption": "Write its name, choose its light, then the price, and how many you have",
+      "caption": "Write its name, choose its light, then the price, and how many",
       "target": { "role": "textbox", "name": "{{plants.name}}" }, "value": "Silver fern", "waitFor": { "fieldUpdated": true },
       "camera": { "zoom": 1.5, "focus": "scene" }
     },

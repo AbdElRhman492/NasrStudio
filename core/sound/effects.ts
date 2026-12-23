@@ -6,7 +6,7 @@ import { room, steadyNoise } from './room';
 /**
  * Every effect is made here from one recorded mouse click (CC0), and the rest by arithmetic.
  * Source and licence are in `core/sound/SOURCES.md`. Each sound starts on its first sample, so it lands exactly where it should.
- * All notes are in C, like the background, so nothing clashes.
+ * All notes are in C, so nothing clashes.
  */
 export type SoundKind = 'click' | 'typing' | 'transition' | 'success' | 'highlight' | 'focus' | 'chapter';
 export type SoundBank = Record<SoundKind, Stereo[]>;

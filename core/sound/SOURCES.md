@@ -7,7 +7,7 @@ Every effect is made in `effects.ts` and the background in `bed.ts`, and they co
 | Mouse click | [Mouse Click Sound by Pixeliota](https://freesound.org/s/678248/), trimmed and softened | CC0 1.0 |
 | Typing | Seven keys made from that same click | CC0 1.0 |
 | Transition, focus, chapter, highlight, success | Arithmetic | MIT, like the rest of the code |
-| Background | Long quiet chords, by arithmetic | MIT, like the rest of the code |
+| Background | The quiet air of a room: filtered noise, without a single note | MIT, like the rest of the code |
 
 `source/mouse-click.wav` is the only audio file in the repository.
 

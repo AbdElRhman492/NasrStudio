@@ -1,0 +1,49 @@
+# Troubleshooting
+
+Start with `pnpm studio doctor`. Error messages name the file or the step they are about.
+
+## Setting up
+
+**The recording browser is not installed yet.** Run `pnpm studio setup`.
+
+**ffmpeg: not installed.** macOS: `brew install ffmpeg`. Ubuntu: `sudo apt install ffmpeg`. Then open a new terminal.
+
+**A browser does not start on Linux.** Playwright needs some system libraries: `pnpm exec playwright install-deps chromium`.
+
+**Nothing answers at http://localhost:3000.** The studio does not start your app. Start it, open it in your own browser, then try again.
+
+**The studio will not open an address.** It only opens this computer and the hosts under `testHosts`. See [Safety](safety.md).
+
+## Recording
+
+**There are two elements with this name.** Add `"inDialog"` if one of them is in a dialog. If they are really equal, say which one with `"row": { "at": 1, "of": 2 }`.
+
+**The element was not found.** Open `failure.png`, which is named in the message. Then run `pnpm studio look <path>` to see how the page really calls it. An element without a name is a problem for people with a screen reader too, so the best fix is in the app.
+
+**The result was gone after reloading the page.** The app showed the result without saving it, or it lives on another page. If the app is right, take `afterReload` out of the proof.
+
+**It worked yesterday, and today the record already exists.** Give the project a `reset` command, so each take starts with the same data.
+
+**Something covers the page.** Put its selector under `hide`, or mark it as seen under `storage`.
+
+## Films
+
+**This caption takes 3 lines.** Shorten it. If the voice needs more words, put them in `narration`.
+
+**No stop without a reason.** Nothing happens for too long. Usually two steps want to be one scene (`joins`), or `minHoldMs` is too high.
+
+**Rendering is slow, or the computer struggles.** `STUDIO_RENDER_TABS=1 pnpm studio episode <episode>` uses the least memory. Rendering a film of 45 seconds takes about a minute on a recent laptop.
+
+**Only 2.1GB of disk space left.** Recordings and films are in `episodes/*/raw` and `episodes/*/exports`. Both can be made again.
+
+## Voices
+
+**This script needs paid speech.** Add the limit you agree to: `--spend <credits>`. `pnpm studio voice:cost <episode>` tells you the price.
+
+**A sentence may already be paid for.** The connection broke after the request went out. Look at the history in your ElevenLabs account. The message says what to do next.
+
+**A field is named before the cursor gets there.** Set `phrase` on the steps of that scene. With your own recordings, leave a clearer pause at the commas, or write `phrases.json`.
+
+## Still stuck
+
+Open an issue with the output of `pnpm studio doctor`, the command, and the whole message. Leave out anything private: pictures of your app, your `.env`, your code.

@@ -1,0 +1,15 @@
+# Changelog
+
+## 0.1.0
+
+The first public version.
+
+- Study an app from its code, with evidence that is checked against the files
+- Plan series and episodes that cover every feature
+- Scripts without coordinates, rehearsed on the running app
+- Recording in 4K, with a proof that the result was saved
+- Films in 1080p that follow the colors, font and logo of the app, left to right and right to left
+- Silent films, films with sound effects, and films with speech from ElevenLabs, your own recordings or any program
+- Checks on the finished film, and a page that shows every episode
+- Twelve prompts for coding agents, and the same as commands for Claude Code
+- Fernhouse, an example app with one episode in English and one in Arabic

@@ -1,0 +1,32 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pnpm exec playwright install-deps chromium
+      - run: pnpm studio setup
+      - run: pnpm check
+      - name: The example study and plan are complete
+        run: pnpm studio study -p demo && pnpm studio plan -p demo
+      - name: The schemas are up to date
+        run: pnpm schemas && git diff --exit-code schemas
+      - name: The example episode still works on the example app
+        run: pnpm studio rehearse first-sale && pnpm studio rehearse first-sale-ar

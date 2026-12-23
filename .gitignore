@@ -12,6 +12,17 @@ episodes/*/audio/*
 releases/
 status/
 
+# Made from the script and the recording, every time.
+episodes/*/timeline*.json
+episodes/*/words*.txt
+episodes/*/captions*
+episodes/*/qa*.md
+
+# The examples are filmed again on each computer. Your own events.json, progress.json and voice takes belong in git.
+episodes/first-sale*/events.json
+episodes/first-sale*/progress.json
+projects/demo*/voice/takes/
+
 # Secrets and browser sessions
 .env
 .env.*

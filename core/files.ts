@@ -44,7 +44,7 @@ export const readScenario = (id: string): Scenario => {
 };
 export const readEvents = (id: string): EventsDoc => readJson(join(episodeDir(id), 'events.json'), EventsSchema);
 
-/** `silent`: no sound at all. `effects`: clicks and a quiet background, no speech. `voiced`: all of it. */
+/** `silent`: no sound at all. `effects`: clicks and the quiet air of a room, no speech. `voiced`: all of it. */
 export const CUTS = ['silent', 'effects', 'voiced'] as const;
 export type Cut = (typeof CUTS)[number];
 /** Speech makes scenes longer, so the voiced film has a timeline of its own. The other two share one. */
