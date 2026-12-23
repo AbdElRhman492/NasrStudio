@@ -96,11 +96,15 @@ Every command that writes a sound file can be a voice:
 
 `{text}` is the sentence, `{textFile}` is a file with the sentence in it, and `{out}` is where the sound goes. There is no shell in between, so quotes and symbols in a sentence are safe.
 
-You can try it at once on a Mac:
+The example project has one for each system, so you can try it at once:
 
-```bash
-pnpm studio render first-sale --voiced --voice mac
-```
+| System | | |
+|---|---|---|
+| Windows | `pnpm studio render first-sale --voiced --voice windows` | Uses the voice chosen in the Windows settings |
+| macOS | `pnpm studio render first-sale --voiced --voice mac` | |
+| Linux | `pnpm studio render first-sale --voiced --voice linux` | First: `sudo apt install espeak-ng` |
+
+Copy the file from `projects/demo/voice/` into your own project to use it there.
 
 The voices that come with an operating system are often licensed for personal use only. Read the terms before you publish a film with one.
 

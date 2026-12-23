@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
-import { ROOT, episodeDir, readEvents, readJson, readScenario, writeJson } from '../files';
+import { episodeDir, readEvents, readJson, readScenario, shown, writeJson } from '../files';
 import type { Project } from '../project/load';
 import { IdSchema, plainText, resolveText, sceneGroups, type Dictionary, type Scenario } from '../schema';
 import { levelTo } from '../sound/loudness';
@@ -118,7 +118,7 @@ export const narrate = async (o: { id: string; project: Project; voiceId: string
     // Empty when the pauses are not clear. The film then keeps the sentence in one piece and says so.
     const given = measured[sceneId];
     const phrasesMs = given ? checkedPhrases(sceneId, text, durationMs, given) : phraseStarts(await readPcm(file), text) ?? [];
-    done.push({ sceneId, text, file: file.slice(ROOT.length + 1), durationMs, phrasesMs });
+    done.push({ sceneId, text, file: shown(file), durationMs, phrasesMs });
   }
   const narration = NarrationSchema.parse({ schemaVersion: 1, voice: voiceId, lines: done });
   writeJson(join(dir, 'narration.json'), narration);

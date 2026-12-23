@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/voice.schema.json",
+  "schemaVersion": 1,
+  "id": "windows",
+  "name": "The voice that Windows is set to",
+  "provider": "command",
+  "run": [
+    "powershell",
+    "-NoProfile",
+    "-Command",
+    "$ErrorActionPreference = 'Stop'; Add-Type -AssemblyName System.Speech; $voice = New-Object System.Speech.Synthesis.SpeechSynthesizer; $voice.SetOutputToWaveFile('{out}'); $voice.Speak([IO.File]::ReadAllText('{textFile}')); $voice.Dispose()"
+  ],
+  "ext": "wav"
+}

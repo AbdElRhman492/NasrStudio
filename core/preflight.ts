@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { statfsSync } from 'node:fs';
-import { cpus } from 'node:os';
+import { readFileSync, statfsSync } from 'node:fs';
+import { cpus, freemem, totalmem } from 'node:os';
 import { ROOT } from './files';
 
 export const MIN_DISK_GB = 3;
@@ -11,11 +11,24 @@ export const freeDiskGb = (): number => {
   return (s.bavail * s.bsize) / 1e9;
 };
 
-/** `os.freemem()` is always low on a Mac, so the system's own number is used there. Elsewhere it is not checked. */
+/** What Linux can hand out right now. Its "free" memory leaves out everything it only borrowed for speed, and is always low. */
+export const linuxFreePercent = (meminfo: string): number | null => {
+  const kb = (name: string) => Number(new RegExp(`^${name}:\\s+(\\d+) kB`, 'm').exec(meminfo)?.[1]);
+  const percent = Math.round((kb('MemAvailable') / kb('MemTotal')) * 100);
+  return Number.isFinite(percent) ? percent : null;
+};
+
+/** Each system counts free memory in its own way. `null` when it does not say. */
 export const freeMemoryPercent = (): number | null => {
-  if (process.platform !== 'darwin') return null;
-  const match = /free percentage:\s*(\d+)%/.exec(execFileSync('/usr/bin/memory_pressure', ['-Q'], { encoding: 'utf8' }));
-  return match ? Number(match[1]) : null;
+  try {
+    if (process.platform === 'linux') return linuxFreePercent(readFileSync('/proc/meminfo', 'utf8'));
+    if (process.platform !== 'darwin') return Math.round((freemem() / totalmem()) * 100);
+    // `os.freemem()` is always low on a Mac, so the system's own number is used.
+    const match = /free percentage:\s*(\d+)%/.exec(execFileSync('/usr/bin/memory_pressure', ['-Q'], { encoding: 'utf8' }));
+    return match ? Number(match[1]) : null;
+  } catch {
+    return null;
+  }
 };
 
 /** Stops before heavy work, instead of taking something else on the computer down. */

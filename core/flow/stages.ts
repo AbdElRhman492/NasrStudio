@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { ROOT, episodeDir, fileHash, inputsHash, outputFile, readEvents, readScenario, scenarioFile, type Cut } from '../files';
 import { pickLabels } from '../labels';
 import { loadLabels, type Project } from '../project/load';
@@ -81,7 +81,7 @@ const readWords = (id: string, p: Project, scenario: Scenario, labels: Dictionar
   }
   const voice = readVoice(p, p.voice);
   const takes = lines.map((l) => takeFile(p, voice, l.text));
-  return { ...base, missing: lines.filter((_, i) => !existsSync(takes[i]!)), soundKey: { takes: takes.map((t) => t.split('/').at(-1)), tempo: voice.tempo }, paidVoice: voice.provider === 'elevenlabs' };
+  return { ...base, missing: lines.filter((_, i) => !existsSync(takes[i]!)), soundKey: { takes: takes.map((t) => basename(t)), tempo: voice.tempo }, paidVoice: voice.provider === 'elevenlabs' };
 };
 
 const filmInputs = (id: string, p: Project, words: Words): string => hashOf({ inputs: inputsHash(id), sound: words.soundKey, look: p.look, dir: p.direction });

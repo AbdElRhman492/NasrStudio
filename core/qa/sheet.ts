@@ -1,7 +1,7 @@
-import { mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { launchBrowser } from '../browser';
-import { CACHE } from '../files';
+import { CACHE, emptyDir } from '../files';
 import type { Timeline } from '../schema';
 import { extractFrame } from './ffmpeg';
 
@@ -52,8 +52,7 @@ export const pictureSheet = async (o: { pictures: Picture[]; title: string; out:
 
 export const contactSheet = async (o: { video: string; shots: Shot[]; title: string; fps: number; out: string }): Promise<void> => {
   const dir = join(CACHE, 'sheet');
-  rmSync(dir, { recursive: true, force: true });
-  mkdirSync(dir, { recursive: true });
+  emptyDir(dir);
   const pictures: Picture[] = [];
   for (const [i, shot] of o.shots.entries()) {
     const file = join(dir, `${i}.jpg`);

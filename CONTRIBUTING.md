@@ -10,11 +10,11 @@ pnpm studio setup
 pnpm check
 ```
 
-`pnpm check` runs the type check and all tests. Some tests open a real browser and some use ffmpeg, so the whole run takes around half a minute. Nothing in it reaches the internet or spends money.
+`pnpm check` runs the type check and all tests. Some tests open a real browser and some use ffmpeg, so the whole run takes around a minute. Nothing in it reaches the internet or spends money.
 
 ## Before you open a pull request
 
-- `pnpm check` passes.
+- `pnpm check` passes. GitHub repeats it on Windows, macOS and Linux, and makes the whole example film on each. The films are kept for a week under the run, so you can compare them.
 - If you changed how a film looks, render the example and look at it: `pnpm studio render first-sale --effects`, then `pnpm studio qa first-sale --effects`. Put a picture from before and after in the pull request. If words or directions are involved, do the same with `first-sale-ar`.
 - If you changed a file format, run `pnpm schemas` and update its page in `docs/`.
 - One change per pull request.
@@ -25,6 +25,7 @@ pnpm check
 - **Left to right and right to left are equal.** Every layout has to work in both.
 - **A film depends only on its frame number.** No clocks, randomness, network or CSS animations.
 - **Stop instead of guessing.** If a name appears twice or a value is missing, the studio says so. It never takes the first match.
+- **Every system is equal.** Join paths with `node:path`, keep them in files with `/`, and start other programs with `runProgram`. No shell commands.
 - **An error message says what is wrong and what to do.** In plain words, without a stack trace.
 - **Comments say why.** The code already says what.
 

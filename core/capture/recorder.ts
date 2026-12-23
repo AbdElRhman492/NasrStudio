@@ -1,9 +1,10 @@
 import { execFile } from 'node:child_process';
-import { mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { statSync, writeFileSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import type { Page } from 'playwright';
+import { emptyDir, removeDir } from '../files';
 import { FPS, framesToMs } from '../video/lib/timing';
 
 const run = promisify(execFile);
@@ -53,8 +54,7 @@ export type Recording = { file: string; durationMs: number; frames: number; size
 
 export const startRecording = async (page: Page, o: { dir: string; width: number; height: number }) => {
   const framesDir = join(o.dir, 'frames');
-  rmSync(framesDir, { recursive: true, force: true });
-  mkdirSync(framesDir, { recursive: true });
+  emptyDir(framesDir);
 
   const frames: Frame[] = [];
   const writes: Promise<void>[] = [];
@@ -80,7 +80,7 @@ export const startRecording = async (page: Page, o: { dir: string; width: number
   const discard = async () => {
     await page.screencast.stop().catch(() => undefined);
     await Promise.allSettled(writes);
-    rmSync(framesDir, { recursive: true, force: true });
+    removeDir(framesDir);
   };
 
   return {
@@ -107,7 +107,7 @@ export const startRecording = async (page: Page, o: { dir: string; width: number
       const count = Number.parseInt(stdout, 10);
       if (!(count > 0)) throw new Error('The recording came out empty');
       // The frames are only removed once the video has been opened and counted.
-      rmSync(framesDir, { recursive: true, force: true });
+      removeDir(framesDir);
       const gaps = frames.slice(1).map((f, i) => f.atMs - frames[i]!.atMs);
       return {
         file: out, durationMs: framesToMs(count), frames: frames.length,

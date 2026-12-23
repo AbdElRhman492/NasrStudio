@@ -1,0 +1,9 @@
+# The same bytes on every computer. The studio compares files by their exact content, so Windows must not change the line endings.
+* text=auto eol=lf
+
+*.jpg binary
+*.png binary
+*.webp binary
+*.wav binary
+*.ttf binary
+*.woff2 binary

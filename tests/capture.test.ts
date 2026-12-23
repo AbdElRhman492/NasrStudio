@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { createServer, type Server } from 'node:http';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 const root = await vi.hoisted(async () => (await import('./workspace')).workspace('capture'));
@@ -117,7 +117,7 @@ describe.concurrent('a recording stops', () => {
 describe.concurrent('a rehearsal', () => {
   const run = async (change?: (s: any) => void, project = 'p') => rehearse({ scenario: script(change), project: await loadProject(project), dir: mkdtempSync(join(root, 'rehearsal-')) });
   it('leaves one picture for each scene', async () => {
-    expect((await run()).pictures.map((f) => f.split('/').at(-1))).toEqual(['01-open.png', '02-name.png', '03-type.png', '04-save.png', '05-proof.png']);
+    expect((await run()).pictures.map((f) => basename(f))).toEqual(['01-open.png', '02-name.png', '03-type.png', '04-save.png', '05-proof.png']);
   }, 40_000);
   it('finds a result that was drawn but never saved', async () => {
     await expect(run((s) => { s.startPath = '/?forget'; s.proof.expect = { price: '$18.50' }; })).rejects.toThrow(/gone after reloading/);

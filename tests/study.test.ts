@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -84,7 +85,7 @@ describe('a film that no longer matches the app', () => {
     git('add', '.');
     git('commit', '-qm', 'first');
     copy(join(REAL, 'episodes/first-sale'), join(root, 'episodes/first-sale'));
-    const labels = JSON.parse(execFileSync('cat', [join(demo, 'app/locales/en.json')], { encoding: 'utf8' }));
+    const labels = JSON.parse(readFileSync(join(demo, 'app/locales/en.json'), 'utf8'));
     const { keys } = await import('./keys');
     put(join(root, 'episodes/first-sale/events.json'), {
       schemaVersion: 1, episodeId: 'first-sale', source: 'capture', viewport: { width: 1280, height: 720, scale: 3 }, screen: { kind: 'video', file: 'raw/screen.mp4', durationMs: 9000 },

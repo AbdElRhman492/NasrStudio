@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../schemas/voice.schema.json",
+  "schemaVersion": 1,
+  "id": "linux",
+  "name": "eSpeak NG",
+  "provider": "command",
+  "run": ["espeak-ng", "-v", "en-us", "-s", "165", "-f", "{textFile}", "-w", "{out}"],
+  "ext": "wav"
+}

@@ -10,6 +10,7 @@ The first public version.
 - Recording in 4K, with a proof that the result was saved
 - Films in 1080p that follow the colors, font and logo of the app, left to right and right to left
 - Silent films, films with sound effects, and films with speech from ElevenLabs, your own recordings or any program
+- Runs on Windows, macOS and Linux, and `pnpm studio doctor` says what is missing on each
 - Checks on the finished film, and a page that shows every episode
 - Twelve prompts for coding agents, and the same as commands for Claude Code
 - Fernhouse, an example app with one episode in English and one in Arabic

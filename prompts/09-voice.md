@@ -35,7 +35,7 @@ Set `"voice": "import"`. Run `pnpm studio episode <episode>` to print the script
 
 ## A program on this computer
 
-Write `projects/<id>/voice/<name>.json` with `"provider": "command"` and the command to run. `projects/demo/voice/mac.json` uses the voice that comes with macOS. Check the license of a voice before publishing films made with it.
+Write `projects/<id>/voice/<name>.json` with `"provider": "command"` and the command to run. `mac.json`, `windows.json` and `linux.json` in `projects/demo/voice/` use the voice of each system. Check the license of a voice before publishing films made with it.
 
 ## Words that sound wrong
 

@@ -6,9 +6,15 @@ Start with `pnpm studio doctor`. Error messages name the file or the step they a
 
 **The recording browser is not installed yet.** Run `pnpm studio setup`.
 
-**ffmpeg: not installed.** macOS: `brew install ffmpeg`. Ubuntu: `sudo apt install ffmpeg`. Then open a new terminal.
+**ffmpeg: not installed.** Windows: `winget install Gyan.FFmpeg`. macOS: `brew install ffmpeg`. Ubuntu: `sudo apt install ffmpeg`. Then open a new terminal, because an open one does not know about it yet.
 
-**A browser does not start on Linux.** Playwright needs some system libraries: `pnpm exec playwright install-deps chromium`.
+**ffmpeg is too old, or has no libx264.** The studio needs version 6 or newer with H.264. Ubuntu 22.04 comes with an older one, and Fedora with one that has no H.264. RPM Fusion has the full one for Fedora.
+
+**Windows says that running scripts is disabled.** PowerShell blocks `pnpm.ps1`. Use the Command Prompt, or write `pnpm.cmd` in place of `pnpm`.
+
+**A file cannot be changed on Windows.** Windows does not let anybody replace a file that is open. Close the film in your video player, then try again.
+
+**A browser does not start on Linux.** It needs some system libraries: `pnpm exec playwright install-deps chromium`.
 
 **Nothing answers at http://localhost:3000.** The studio does not start your app. Start it, open it in your own browser, then try again.
 
@@ -34,7 +40,7 @@ Start with `pnpm studio doctor`. Error messages name the file or the step they a
 
 **No stop without a reason.** Nothing happens for too long. Usually two steps want to be one scene (`joins`), or `minHoldMs` is too high.
 
-**Rendering is slow, or the computer struggles.** `STUDIO_RENDER_TABS=1 pnpm studio episode <episode>` uses the least memory. Rendering a film of 45 seconds takes about a minute on a recent laptop.
+**Rendering is slow, or the computer struggles.** Write `STUDIO_RENDER_TABS=1` in `.env`. It uses the least memory. Rendering a film of 45 seconds takes about a minute on a recent laptop.
 
 **Only 2.1GB of disk space left.** Recordings and films are in `episodes/*/raw` and `episodes/*/exports`. Both can be made again.
 

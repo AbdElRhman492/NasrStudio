@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { CUTS } from '../files';
-import { DEFAULT_VIEWPORT, IdSchema, ViewportSchema } from '../schema/common';
+import { DEFAULT_VIEWPORT, FilePathSchema, IdSchema, ViewportSchema } from '../schema/common';
 import { WaitForSchema } from '../schema/scenario';
 
 const EnvName = z.string().regex(/^[A-Z][A-Z0-9_]*$/, 'Write the name of a variable in .env, like STUDIO_PASSWORD. Never the password itself');
@@ -18,7 +18,7 @@ export const ProjectFileSchema = z.strictObject({
   /** The app's name, as customers know it. */
   name: z.string().min(1),
   /** The app's code, from the studio folder: `../my-app`. An absolute path works too. */
-  repo: z.string().min(1),
+  repo: FilePathSchema,
   /** Where the running app answers. Leave it out only if the adapter starts the app itself. */
   url: z.url({ protocol: /^https?$/ }).optional(),
   /** Test hosts that are not on this computer. Each one is written in full. A production host never belongs here. */
@@ -29,7 +29,7 @@ export const ProjectFileSchema = z.strictObject({
   timezone: z.string().min(1).default('UTC'),
   viewport: ViewportSchema.default(DEFAULT_VIEWPORT),
   /** JSON dictionaries of the app, from its repo. Nested keys are joined with dots. */
-  labels: z.strictObject({ files: z.array(z.string().min(1)).min(1) }).optional(),
+  labels: z.strictObject({ files: z.array(FilePathSchema).min(1) }).optional(),
   signIn: z.strictObject({
     path: z.string().startsWith('/'),
     /** The labels of the two fields and the name of the button, exactly as they are on the page. */

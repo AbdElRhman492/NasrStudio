@@ -1,6 +1,6 @@
 import { existsSync, globSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
-import { listDirs, readJson, ROOT } from '../files';
+import { isAbsolute, join, relative, resolve } from 'node:path';
+import { listDirs, readJson, ROOT, withSlashes } from '../files';
 import { loadLabels, type Project } from '../project/load';
 import { keysInText, labelsIn, type Dictionary } from '../schema';
 import { AppStudySchema, ModuleStudySchema, PlanSchema, type AppStudy, type Evidence, type Feature, type ModuleStudy, type Plan } from './schema';
@@ -37,7 +37,9 @@ const reader = (repoDir: string) => {
   return (file: string): string | null => {
     if (!seen.has(file)) {
       const path = resolve(repoDir, file);
-      const inside = !relative(repoDir, path).startsWith('..');
+      const way = relative(repoDir, path);
+      // On Windows the way to another drive is not relative at all.
+      const inside = !way.startsWith('..') && !isAbsolute(way);
       seen.set(file, inside && existsSync(path) && statSync(path).isFile() ? squeeze(readFileSync(path, 'utf8')) : null);
     }
     return seen.get(file)!;
@@ -60,7 +62,7 @@ const repeated = (ids: string[]): string[] => [...new Set(ids.filter((id, i) => 
 
 /** The files `study.routes` stands for: every page the app has. */
 export const routeFiles = (p: Pick<Project, 'repoDir' | 'study'>): string[] =>
-  p.study.routes.length === 0 ? [] : globSync(p.study.routes, { cwd: p.repoDir, exclude: (f) => /(^|\/)(node_modules|\.git)(\/|$)/.test(String(f)) }).map((f) => f.replaceAll('\\', '/')).sort();
+  p.study.routes.length === 0 ? [] : globSync(p.study.routes, { cwd: p.repoDir, exclude: (f) => /(^|[\\/])(node_modules|\.git)([\\/]|$)/.test(String(f)) }).map((f) => withSlashes(f)).sort();
 
 /** Names on buttons have to come from the app: from its dictionary, or from the code that is quoted next to the step. */
 const madeUpNames = (study: Study, dict: Dictionary): string[] => {

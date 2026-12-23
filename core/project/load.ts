@@ -4,14 +4,15 @@ import { isAbsolute, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import type { Adapter } from '../capture/adapter';
-import { PROJECTS, ROOT, listDirs, projectDir, readJson, readScenario } from '../files';
+import { PROJECTS, ROOT, listDirs, parseJson, projectDir, readJson, readScenario } from '../files';
 import { flatten } from '../labels';
+import { lastLines, runProgram, type ProgramError } from '../program';
 import type { Dictionary } from '../schema';
 import { DEFAULT_STRINGS, type ProjectLook } from '../video/project';
 import { ProjectFileSchema, directionOf, type ProjectFile } from './schema';
 import { STUDIO_FONTS, ThemeFileSchema, resolveTheme } from './theme';
 
-const run = promisify(execFile);
+const git = promisify(execFile);
 
 export type Project = ProjectFile & {
   folder: string;
@@ -71,21 +72,21 @@ export const loadLabels = async (p: Project): Promise<Dictionary> => {
   const files = (p.labels?.files ?? []).map((f) => {
     const path = join(p.repoDir, f);
     if (!existsSync(path)) throw new Error(`Dictionary not found: ${path}. Fix \`labels.files\` in projects/${p.id}/project.json`);
-    return flatten(JSON.parse(readFileSync(path, 'utf8')));
+    return flatten(parseJson(readFileSync(path, 'utf8')));
   });
   return Object.assign({}, ...files, (await p.adapter.labels?.()) ?? {}) as Dictionary;
 };
 
 /** The commit being filmed, or `undefined` when the app is not in git. */
 export const revisionOf = async (p: Project): Promise<string | undefined> =>
-  run('git', ['-C', p.repoDir, 'rev-parse', 'HEAD']).then((r) => r.stdout.trim(), () => undefined);
+  git('git', ['-C', p.repoDir, 'rev-parse', 'HEAD']).then((r) => r.stdout.trim(), () => undefined);
 
 /** Puts the test data back. Does nothing when the project has no way to. */
 export const resetData = async (p: Project): Promise<void> => {
   if (p.reset) {
     const [program, ...args] = p.reset.run;
-    await run(program!, args, { cwd: p.reset.in === 'repo' ? p.repoDir : p.folder, maxBuffer: 64 * 1024 * 1024 }).catch((err: { stderr?: string; message: string }) => {
-      throw new Error(`The reset command failed: ${(err.stderr || err.message).trim().split('\n').slice(-5).join('\n')}`);
+    await runProgram(program!, args, p.reset.in === 'repo' ? p.repoDir : p.folder).catch((err: ProgramError) => {
+      throw new Error(err.code === 'ENOENT' ? `The reset command needs a program called ${program}, and it is not installed` : `The reset command failed: ${lastLines(err, 5)}`);
     });
   }
   await p.adapter.reset?.();

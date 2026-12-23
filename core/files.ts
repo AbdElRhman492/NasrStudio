@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, sep } from 'node:path';
 import { EventsSchema, ScenarioSchema, TimelineSchema, type EventsDoc, type Scenario, type Timeline } from './schema';
 
 /** Where the studio's own code lives. */
@@ -11,15 +11,27 @@ export const CACHE = join(ROOT, '.cache');
 export const PROJECTS = join(ROOT, 'projects');
 export const projectDir = (id: string) => join(PROJECTS, id);
 export const episodeDir = (id: string) => join(ROOT, 'episodes', id);
+/** Windows writes paths with a backslash. In files and messages they always have `/`, which works everywhere, so a project can move between computers. */
+export const withSlashes = (file: string, separator: string = sep): string => file.split(separator).join('/');
 /** A path the way a person reads it: from the studio folder. */
-export const shown = (file: string): string => relative(ROOT, file);
+export const shown = (file: string): string => withSlashes(relative(ROOT, file));
+
+/** Windows refuses to delete a file that another program still has open, like a virus scanner. A moment later it works. */
+export const removeDir = (dir: string): void => rmSync(dir, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+export const emptyDir = (dir: string): void => {
+  removeDir(dir);
+  mkdirSync(dir, { recursive: true });
+};
 
 type Parser<T> = { parse: (v: unknown) => T };
+
+/** Some Windows editors put an invisible mark at the start of a file, and JSON does not allow it. */
+export const parseJson = (text: string): unknown => JSON.parse(text.replace(/^\uFEFF/, ''));
 
 export const readJson = <T>(file: string, schema: Parser<T>): T => {
   if (!existsSync(file)) throw new Error(`File not found: ${shown(file)}`);
   try {
-    return schema.parse(JSON.parse(readFileSync(file, 'utf8')));
+    return schema.parse(parseJson(readFileSync(file, 'utf8')));
   } catch (err) {
     throw new Error(`${shown(file)} has a problem:\n${problemsOf(err)}`);
   }

@@ -23,6 +23,7 @@
     "@remotion/cli": "4.0.551",
     "@remotion/media": "4.0.551",
     "@remotion/renderer": "4.0.551",
+    "cross-spawn": "7.1.2",
     "playwright": "1.66.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",

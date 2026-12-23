@@ -11,6 +11,9 @@ export type Rect = z.infer<typeof RectSchema>;
 
 export const IdSchema = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Use lowercase letters, digits and dashes, like "add-a-product"');
 
+/** The path of a file. Written with `\` on Windows, it is kept with `/`, so the same project works on every computer. */
+export const FilePathSchema = z.string().min(1).overwrite((file) => file.replaceAll('\\', '/'));
+
 export const ViewportSchema = z.strictObject({
   width: z.number().int().positive(),
   height: z.number().int().positive(),

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { extname, join, normalize } from 'node:path';
+import { extname, join, posix } from 'node:path';
 import { seed } from './data.mjs';
 
 const HERE = import.meta.dirname;
@@ -50,7 +50,8 @@ const bodyOf = async (req) => {
 };
 
 const fileOf = (path) => {
-  const safe = normalize(path).replace(/^(\.\.[/\\])+/, '');
+  // An address always has `/` in it, also on Windows.
+  const safe = posix.normalize(path).replace(/^(\.\.\/)+/, '');
   if (safe.startsWith('/fonts/')) return join(HERE, '../../../core', safe);
   return join(HERE, 'public', extname(safe) ? safe : 'index.html');
 };

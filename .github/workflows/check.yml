@@ -8,10 +8,23 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    name: ${{ matrix.system }}
+    strategy:
+      # One system that fails must not hide how the other two did.
+      fail-fast: false
+      matrix:
+        include:
+          - { system: Linux, runner: ubuntu-latest, voice: linux }
+          - { system: macOS, runner: macos-latest, voice: mac }
+          - { system: Windows, runner: windows-latest, voice: windows }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -19,14 +32,41 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      - name: ffmpeg
+        if: matrix.system == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng
+      - name: ffmpeg
+        if: matrix.system == 'macOS'
+        run: brew install ffmpeg
+      - name: ffmpeg
+        if: matrix.system == 'Windows'
+        run: choco install ffmpeg -y --no-progress
       - run: pnpm install --frozen-lockfile
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - run: pnpm exec playwright install-deps chromium
+      - name: System libraries for the browsers
+        if: matrix.system == 'Linux'
+        run: pnpm exec playwright install-deps chromium
       - run: pnpm studio setup
       - run: pnpm check
       - name: The example study and plan are complete
         run: pnpm studio study -p demo && pnpm studio plan -p demo
       - name: The schemas are up to date
         run: pnpm schemas && git diff --exit-code schemas
-      - name: The example episode still works on the example app
-        run: pnpm studio rehearse first-sale && pnpm studio rehearse first-sale-ar
+      - name: One whole film, from the script to the finished file
+        run: pnpm studio episode first-sale
+      - name: The Arabic script still works on the example app
+        run: pnpm studio rehearse first-sale-ar
+      - name: The same film with the voice of this system
+        # Not every test computer has a voice installed, so this one only informs.
+        continue-on-error: true
+        run: pnpm studio render first-sale --voiced --voice ${{ matrix.voice }} && pnpm studio qa first-sale --voiced
+      - name: Keep the films, or the picture of what went wrong
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: first-sale-${{ matrix.system }}
+          path: |
+            episodes/first-sale*/exports/
+            episodes/first-sale*/qa*.md
+            episodes/first-sale*/**/failure.png
+          if-no-files-found: ignore
+          retention-days: 7

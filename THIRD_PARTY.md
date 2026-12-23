@@ -19,7 +19,7 @@ This is a summary and not legal advice. Read the current terms at [remotion.dev/
 
 ## Installed with pnpm
 
-Playwright (Apache 2.0), React, Zod, tsx, Vitest and the ElevenLabs SDK (MIT), TypeScript (Apache 2.0), and what they depend on. `pnpm licenses list` prints all of them.
+Playwright (Apache 2.0), React, Zod, tsx, cross-spawn, Vitest and the ElevenLabs SDK (MIT), TypeScript (Apache 2.0), and what they depend on. `pnpm licenses list` prints all of them.
 
 ## Installed by you
 

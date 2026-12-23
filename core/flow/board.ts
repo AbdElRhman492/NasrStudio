@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { ROOT, outputFile, writeText } from '../files';
+import { ROOT, outputFile, withSlashes, writeText } from '../files';
 import { loadProject, ownProjects, type Project } from '../project/load';
 import { checkPlan, featuresOf, hasPlan, hasStudy, readStudy } from '../study/check';
 import { episodesIn } from '../study/stale';
@@ -8,7 +8,7 @@ import { boardPage, type BoardEpisode, type BoardProject } from './board-page';
 import { STAGES, readEpisode, releaseFile, type EpisodeState } from './stages';
 
 export const BOARD = join(ROOT, 'status', 'index.html');
-const link = (file: string) => relative(join(ROOT, 'status'), file).split('\\').join('/');
+const link = (file: string) => withSlashes(relative(join(ROOT, 'status'), file));
 
 const nowText = ({ next, scriptProblem, progress }: EpisodeState): string => {
   if (next === null) return 'Finished';

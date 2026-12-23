@@ -2,13 +2,17 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { runCli } from './core/cli';
-import { ROOT } from './core/files';
+import { ROOT, shown } from './core/files';
 
 const envFile = join(ROOT, '.env');
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 
+/** Windows does not let anybody replace a file that is open somewhere, for example a film in a video player. */
+const inUse = ({ code, path }: NodeJS.ErrnoException): string | undefined =>
+  path && ['EBUSY', 'EPERM', 'EACCES'].includes(code ?? '') ? `${shown(path)} cannot be changed. Close it if it is open in another program, then try again` : undefined;
+
 const fail = (err: unknown) => {
-  console.error(`\nStopped: ${err instanceof Error ? err.message : String(err)}`);
+  console.error(`\nStopped: ${err instanceof Error ? (inUse(err) ?? err.message) : String(err)}`);
   process.exit(1);
 };
 

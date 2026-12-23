@@ -1,10 +1,10 @@
 import { z } from 'zod';
-import { IdSchema } from '../schema/common';
+import { FilePathSchema, IdSchema } from '../schema/common';
 
 /** Where in the app's code something was read. The quote is copied from the file, and the studio checks that it is really there. */
 export const EvidenceSchema = z.strictObject({
   /** From the app's folder, like `src/orders/NewOrder.tsx`. */
-  file: z.string().min(1),
+  file: FilePathSchema,
   /** A piece of that file, copied exactly. Spaces and line breaks do not matter. */
   quote: z.string().min(8),
 });
@@ -24,7 +24,7 @@ export const AppStudySchema = z.strictObject({
   /** Every part of the app, in the order a new user meets them. Each one has a file in `study/modules/`. */
   modules: z.array(z.strictObject({ id: IdSchema, name: z.string().min(1), why: z.string().min(1) })).min(1),
   /** Files that match `study.routes` and are not part of any episode, each with a reason. */
-  leftOut: z.array(z.strictObject({ file: z.string().min(1), reason: z.string().min(1) })).default([]),
+  leftOut: z.array(z.strictObject({ file: FilePathSchema, reason: z.string().min(1) })).default([]),
 });
 export type AppStudy = z.infer<typeof AppStudySchema>;
 

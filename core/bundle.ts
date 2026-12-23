@@ -1,7 +1,7 @@
-import { copyFileSync, cpSync, existsSync, linkSync, mkdirSync, rmSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, linkSync } from 'node:fs';
 import { join } from 'node:path';
 import { bundle } from '@remotion/bundler';
-import { CACHE, HOME, episodeDir, writeText } from './files';
+import { CACHE, HOME, emptyDir, episodeDir, removeDir, writeText } from './files';
 import type { Project } from './project/load';
 import { STUDIO_FONTS } from './project/theme';
 import type { Timeline } from './schema';
@@ -9,8 +9,7 @@ import type { Timeline } from './schema';
 /** A fresh folder with only what this film needs: fonts, logos, and one recording. Everything in it ends up inside the bundle. */
 export const stagePublic = (name: string, project: Project, timeline: Timeline): string => {
   const dir = join(CACHE, 'public', name);
-  rmSync(dir, { recursive: true, force: true });
-  mkdirSync(dir, { recursive: true });
+  emptyDir(dir);
   cpSync(join(HOME, 'core/fonts'), join(dir, STUDIO_FONTS), { recursive: true });
   for (const d of ['fonts', 'brand']) if (existsSync(join(project.folder, d))) cpSync(join(project.folder, d), join(dir, d), { recursive: true, dereference: true });
   if (timeline.screen.kind === 'video') {
@@ -42,8 +41,9 @@ export const entryFile = (project: Project): string => {
 export const prepareBundle = (name: string, project: Project, timeline: Timeline): Promise<string> => {
   const outDir = join(CACHE, 'bundle', name);
   // The last bundle holds a link to the public folder, and Remotion stops if it finds one there.
-  rmSync(outDir, { recursive: true, force: true });
+  removeDir(outDir);
   return bundle({
+    // On Windows, Remotion copies the folder instead of linking it.
     entryPoint: entryFile(project), publicDir: stagePublic(name, project, timeline), symlinkPublicDir: true, outDir,
     // The cache saves a few seconds per film, and grows by a hundred megabytes or more each time.
     enableCaching: false,

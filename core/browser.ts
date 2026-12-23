@@ -8,8 +8,6 @@ const playwright = () => {
   return import('playwright');
 };
 
-export const browserPath = async (): Promise<string> => (await playwright()).chromium.executablePath();
-
 export const launchBrowser = async (options: LaunchOptions = {}): Promise<Browser> => {
   const { chromium } = await playwright();
   return chromium.launch({ headless: true, ...options }).catch((err: Error) => {

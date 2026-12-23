@@ -4,14 +4,61 @@
 
 | | |
 |---|---|
+| System | Windows 11, macOS 14, Ubuntu 22.04, Debian 12, or newer |
 | Node | 22.18 or newer |
-| pnpm | 11 or newer. `corepack enable` is enough if your Node comes with Corepack |
-| ffmpeg and ffprobe | macOS: `brew install ffmpeg`. Ubuntu: `sudo apt install ffmpeg` |
+| pnpm | 11 or newer |
+| ffmpeg and ffprobe | 6 or newer |
 | Disk | About 2GB for packages and browsers, and at least 3GB free while recording |
-| Memory | 16GB is comfortable. With 8GB, set `STUDIO_RENDER_TABS=1` |
+| Memory | 16GB is comfortable. With 8GB, write `STUDIO_RENDER_TABS=1` in `.env` |
 | A coding agent | Any that can read files and run commands |
 
-NasrStudio is developed and tested on macOS. Linux should work, and the tests are set up to run on Ubuntu. On Windows, use WSL.
+Every command below is the same on all three systems. Only these first installations differ. Open a new terminal when they are done.
+
+### Windows
+
+In PowerShell:
+
+```powershell
+winget install Git.Git
+winget install OpenJS.NodeJS.LTS
+winget install Gyan.FFmpeg
+```
+
+Then, in a new window:
+
+```powershell
+npm install -g pnpm
+```
+
+If PowerShell answers that running scripts is disabled, use the Command Prompt instead. It runs the same commands. WSL works too, and counts as Linux.
+
+Windows on ARM needs the x64 version of Node, because the film renderer has no ARM version.
+
+### macOS
+
+With [Homebrew](https://brew.sh):
+
+```bash
+brew install node ffmpeg
+npm install -g pnpm
+```
+
+### Linux
+
+Take Node from [nodejs.org](https://nodejs.org/en/download), because the one in your system is often older. Then:
+
+```bash
+sudo apt install ffmpeg
+npm install -g pnpm
+```
+
+The browsers also need some system libraries. After `pnpm install` in the next step, run this once. It asks for your password:
+
+```bash
+pnpm exec playwright install-deps chromium
+```
+
+Ubuntu 22.04 and Debian 12 come with an older ffmpeg, and `pnpm studio doctor` says whether yours is new enough. Alpine and other systems without glibc do not work.
 
 ## 1. Install
 
@@ -22,7 +69,7 @@ pnpm install
 pnpm studio setup
 ```
 
-`setup` downloads two browsers, one to record your app and one to draw the film, and then checks your computer. You can repeat the check at any time with `pnpm studio doctor`.
+`setup` downloads two browsers, one to record your app and one to draw the film, and then checks your computer. If something is missing, it says what to install. You can repeat the check at any time with `pnpm studio doctor`.
 
 ## 2. Make the example film
 

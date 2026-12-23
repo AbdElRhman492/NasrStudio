@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { ROOT } from '../files';
+import { ROOT, shown } from '../files';
 import type { Timeline } from '../schema';
 import type { NarrationRun } from '../voice/narration';
 import type { Cue } from './cues';
@@ -34,5 +34,5 @@ export const addSound = async (o: { picture: string; timeline: Timeline; voice: 
     '-v', 'error', '-y', '-i', o.picture, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
     '-c:a', 'aac', '-b:a', '192k', '-ar', String(RATE), '-ac', '2', '-movflags', '+faststart', o.out,
   ]);
-  return { voice: voice.narration.voice, mix: wav.slice(ROOT.length + 1), loudness, cues };
+  return { voice: voice.narration.voice, mix: shown(wav), loudness, cues };
 };
