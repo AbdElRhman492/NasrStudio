@@ -72,6 +72,10 @@ describe('the sound', () => {
   const spoken = (durationMs: number) => timeline({ narration: [{ sceneId: 'a', from: 60, startMs: 0, durationMs }] });
   const facts = (patch: Partial<SoundFacts> = {}): SoundFacts => ({ loudness: { lufs: -16.2, truePeak: -1.8 }, shiftMs: 0, seconds: 10.01, spokenScenes: ['a'], ...patch });
   it('passes when it is clean', () => expect(failed(soundChecks(spoken(7000), facts()))).toEqual([]));
+  it('may be quiet when nobody speaks, but not silent', () => {
+    const effects = (truePeak: number) => failed(soundChecks(timeline({ narration: [] }), facts({ spokenScenes: [], loudness: { lufs: -38, truePeak } })));
+    expect([effects(-12), effects(-40), effects(-1)]).toEqual([[], ['Loudness'], ['Loudness']]);
+  });
   it.each<[string, number, Partial<SoundFacts>, string]>([
     ['too quiet', 7000, { loudness: { lufs: -19, truePeak: -5 } }, 'Loudness'],
     ['too high a peak', 7000, { loudness: { lufs: -16, truePeak: -1.2 } }, 'Loudness'],

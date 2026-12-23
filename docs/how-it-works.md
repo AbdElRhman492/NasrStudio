@@ -46,7 +46,7 @@ Sound is mixed after the picture, so changing it never means rendering again.
 - enough time to read each caption
 - the cursor on the element at every press
 - a camera that is smooth, and rests between moves
-- loudness at -16 LUFS, and sound that is as long as the picture
+- speech at -16 LUFS, and sound that is as long as the picture
 - that the film, the timeline, the script and the recording all belong together
 
 What it cannot measure is whether the film is any good. That is why a person sees the script before filming, and the film before it is released.

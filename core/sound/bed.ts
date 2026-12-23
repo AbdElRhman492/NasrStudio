@@ -11,9 +11,9 @@ const HIGH_HZ = 520;
 
 /**
  * The average level of the background before the final adjustment, in dB. Speech averages -20 LUFS, so the background stays more
- * than 20dB under it for the whole film. That is the level that keeps speech clear for people with weak hearing too (WCAG 1.4.7).
+ * than 20dB under it for the whole film, and the ear notices noise sooner than a tone, so it is lower still. That is the level that keeps speech clear for people with weak hearing too (WCAG 1.4.7).
  */
-export const BED_DB = { card: -42, work: -46 };
+export const BED_DB = { card: -48, work: -52 };
 const GLIDE_SECONDS = 1.6;
 const FADE_IN_SECONDS = 0.8;
 const FADE_OUT_SECONDS = 1.6;

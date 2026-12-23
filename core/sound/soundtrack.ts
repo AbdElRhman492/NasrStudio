@@ -7,7 +7,7 @@ import type { Timeline } from '../schema';
 import type { NarrationRun } from '../voice/narration';
 import type { Cue } from './cues';
 import { soundBank } from './effects';
-import { master, type Loudness } from './loudness';
+import { EFFECTS_GAIN_DB, master, type Loudness } from './loudness';
 import { mixTimeline } from './mix';
 import { RATE, cut, readPcm } from './pcm';
 
@@ -29,7 +29,7 @@ export const addSound = async (o: { picture: string; timeline: Timeline; voice: 
   const { mix, cues } = mixTimeline(timeline, await soundBank(), voices);
   const wav = join(voice.dir, 'mix.wav');
   mkdirSync(voice.dir, { recursive: true });
-  const loudness = await master(mix, wav);
+  const loudness = await master(mix, wav, voices.length === 0 ? EFFECTS_GAIN_DB : undefined);
   await run('ffmpeg', [
     '-v', 'error', '-y', '-i', o.picture, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
     '-c:a', 'aac', '-b:a', '192k', '-ar', String(RATE), '-ac', '2', '-movflags', '+faststart', o.out,

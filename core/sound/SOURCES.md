@@ -17,4 +17,4 @@ Every effect is made in `effects.ts` and the background in `bed.ts`, and they co
 - A click comes from its side of the screen. Speech is always in the middle.
 - Effects stay under the speech and drop 5 dB more while someone is talking.
 - The background stays more than 20 dB under the speech.
-- The finished film is -16 LUFS with a true peak of -1.5 dBTP at most. `pnpm studio qa <episode>` measures both from the file itself.
+- A film with speech is -16 LUFS with a true peak of -1.5 dBTP at most. A film with effects only stays quiet, because there is no speech to measure it by. `pnpm studio qa <episode>` measures this from the file itself.

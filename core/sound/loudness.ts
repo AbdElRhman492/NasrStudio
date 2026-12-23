@@ -7,6 +7,11 @@ const run = promisify(execFile);
 
 export const TARGET_LUFS = -16;
 export const MAX_TRUE_PEAK = -1.5;
+/**
+ * A film without speech has nothing to measure loudness by: raising a few clicks to the level of a voice would raise the quiet room to a roar.
+ * It gets this fixed lift instead, so a click is as loud as one on your own desk.
+ */
+export const EFFECTS_GAIN_DB = 8;
 /** AAC raises the peaks a little, so there is room left under the limit. */
 const LIMIT_DB = MAX_TRUE_PEAK - 1;
 const CLOSE_ENOUGH = 0.2;
@@ -31,18 +36,18 @@ export const measure = async (file: string): Promise<Loudness> => {
 };
 
 /** Brings the mix to -16 LUFS. Only the highest peaks are held back. The speech itself is not compressed. */
-export const master = async (mix: Pcm | Stereo, out: string): Promise<Loudness> => {
+export const master = async (mix: Pcm | Stereo, out: string, fixedGainDb?: number): Promise<Loudness> => {
   const raw = `${out}.raw.wav`;
   writeWav(raw, mix);
   try {
-    let gain = TARGET_LUFS - (await measure(raw)).lufs;
+    let gain = fixedGainDb ?? TARGET_LUFS - (await measure(raw)).lufs;
     if (!Number.isFinite(gain)) throw new Error('The mix is completely silent');
     let now: Loudness = { lufs: -Infinity, truePeak: 0 };
     for (let pass = 0; pass < 4; pass += 1) {
       const limiter = `volume=${gain.toFixed(3)}dB,aresample=${RATE * 4},alimiter=level=false:limit=${dbToGain(LIMIT_DB).toFixed(5)}:attack=5:release=60:latency=true,aresample=${RATE}`;
       await run('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-af', limiter, '-c:a', 'pcm_f32le', out]);
       now = await measure(out);
-      if (Math.abs(now.lufs - TARGET_LUFS) <= CLOSE_ENOUGH) break;
+      if (fixedGainDb !== undefined || Math.abs(now.lufs - TARGET_LUFS) <= CLOSE_ENOUGH) break;
       gain += TARGET_LUFS - now.lufs;
     }
     return now;

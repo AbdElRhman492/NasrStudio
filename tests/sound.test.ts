@@ -6,7 +6,7 @@ import type { Timeline } from '../core/schema';
 import { makeBed } from '../core/sound/bed';
 import { soundCues } from '../core/sound/cues';
 import { soundBank, type SoundBank } from '../core/sound/effects';
-import { MAX_TRUE_PEAK, TARGET_LUFS, levelTo, master, parseLoudness } from '../core/sound/loudness';
+import { EFFECTS_GAIN_DB, MAX_TRUE_PEAK, TARGET_LUFS, levelTo, master, parseLoudness } from '../core/sound/loudness';
 import { VOICE_LUFS, mixTimeline } from '../core/sound/mix';
 import { RATE, SAMPLES_PER_FRAME, cut, gainToDb, peakOf, readPcm, samples, type Pcm, type Stereo } from '../core/sound/pcm';
 import { shiftMs } from '../core/sound/shift';
@@ -81,6 +81,14 @@ describe('the final level', () => {
     expect(Math.abs(now.lufs - TARGET_LUFS)).toBeLessThanOrEqual(0.5);
     expect(now.truePeak).toBeLessThanOrEqual(MAX_TRUE_PEAK);
     expect(Math.abs((await readPcm(join(dir, 'master.wav'))).length - speech.length)).toBeLessThanOrEqual(samples(1));
+  });
+  it('leaves a film without speech quiet, so the room under the clicks is not raised to a roar', async () => {
+    await master(mixTimeline(base, bank, []).mix, join(dir, 'effects.wav'), EFFECTS_GAIN_DB);
+    const pcm = await readPcm(join(dir, 'effects.wav'));
+    const windows = Array.from({ length: Math.floor(pcm.length / 4800) }, (_, i) => pcm.subarray(i * 4800, (i + 1) * 4800));
+    const levels = windows.map((w) => 10 * Math.log10(w.reduce((sum, v) => sum + v * v, 0) / w.length + 1e-12)).sort((a, b) => a - b);
+    expect(levels[Math.floor(levels.length / 4)]!).toBeLessThan(-40);
+    expect(gainToDb(peakOf(pcm))).toBeGreaterThan(-20);
   });
   it('is measured for delay too', () => {
     const { left: click } = mixOf(quiet({ clicks: [clickAt(60), clickAt(95)] }));

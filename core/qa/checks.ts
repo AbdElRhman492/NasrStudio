@@ -83,6 +83,8 @@ export const captionChecks = (captions: Pick<Timeline['captions'][number], 'from
 };
 
 const MAX_LOUDNESS_MISS = 1;
+/** Without speech there is no loudness to aim for. The clicks only have to be heard. */
+const MIN_EFFECTS_PEAK = -24;
 /** Far less than a frame, so a click is seen and heard together. */
 const MAX_SHIFT_MS = 5;
 
@@ -99,14 +101,16 @@ export const soundChecks = (t: Timeline, f: SoundFacts): Check[] => {
   const overlaps = t.narration.filter((n, i) => i > 0 && framesToMs(n.from) < framesToMs(t.narration[i - 1]!.from) + t.narration[i - 1]!.durationMs);
   const missing = f.spokenScenes.filter((id) => !t.narration.some((n) => n.sceneId === id));
   const level = `${f.loudness.lufs.toFixed(1)} LUFS, highest peak ${f.loudness.truePeak.toFixed(1)} dBTP`;
-  const loud = Math.abs(f.loudness.lufs - TARGET_LUFS) > MAX_LOUDNESS_MISS || f.loudness.truePeak > MAX_TRUE_PEAK;
+  const speech = f.spokenScenes.length > 0;
+  const offLevel = speech ? Math.abs(f.loudness.lufs - TARGET_LUFS) > MAX_LOUDNESS_MISS : f.loudness.truePeak < MIN_EFFECTS_PEAK;
+  const wanted = speech ? `it should be ${TARGET_LUFS}, with a peak of ${MAX_TRUE_PEAK} at most` : `the peak should be between ${MIN_EFFECTS_PEAK} and ${MAX_TRUE_PEAK}`;
   const seconds = t.durationInFrames / t.fps;
   const common = [
-    check('Loudness', loud ? [`${level}, and it should be ${TARGET_LUFS} and ${MAX_TRUE_PEAK}`] : [], level),
+    check('Loudness', offLevel || f.loudness.truePeak > MAX_TRUE_PEAK ? [`${level}, and ${wanted}`] : [], level),
     check('Sound is as long as the picture', Math.abs(f.seconds - seconds) > 1 / t.fps ? [`${f.seconds.toFixed(2)}s instead of ${seconds.toFixed(2)}s`] : [], `${f.seconds.toFixed(2)}s`),
     check('Sound is still in place after compression', Math.abs(f.shiftMs) > MAX_SHIFT_MS ? [`moved by ${f.shiftMs.toFixed(1)}ms`] : [], `off by ${f.shiftMs.toFixed(2)}ms`),
   ];
-  if (f.spokenScenes.length === 0) return common;
+  if (!speech) return common;
   return [
     ...common,
     check('Every scene is spoken', missing, `${tails.length} sentences`),
