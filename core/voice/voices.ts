@@ -33,9 +33,10 @@ export const VoiceSchema = z.discriminatedUnion('provider', [
     /**
      * Any program on this computer that turns text into a sound file, one argument per item and no shell.
      * `{text}` is the sentence, `{textFile}` a file that holds it, and `{out}` where the sound goes.
+     * The program also finds the two files in the variables STUDIO_TEXT_FILE and STUDIO_OUT.
      */
-    run: z.array(z.string().min(1)).min(2).refine((r) => r.some((a) => a.includes('{out}')), 'One argument has to contain {out}')
-      .refine((r) => r.some((a) => a.includes('{text}') || a.includes('{textFile}')), 'One argument has to contain {text} or {textFile}'),
+    run: z.array(z.string().min(1)).min(2).refine((r) => r.some((a) => /\{out\}|STUDIO_OUT/.test(a)), 'One argument has to contain {out}')
+      .refine((r) => r.some((a) => /\{text(File)?\}|STUDIO_TEXT_FILE/.test(a)), 'One argument has to contain {text} or {textFile}'),
     /** What the program writes: `wav`, `aiff`, `mp3`... */
     ext: z.string().regex(/^[a-z0-9]{2,5}$/).default('wav'),
   }),

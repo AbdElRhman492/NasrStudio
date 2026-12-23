@@ -1,6 +1,6 @@
-import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { shown, writeJson } from '../files';
+import { remove, replaceFile, shown, writeJson } from '../files';
 import type { Project } from '../project/load';
 import { readPcm } from '../sound/pcm';
 import { hashOf } from './hash';
@@ -102,7 +102,7 @@ const buy = async (voice: CloudVoice, missing: Planned[], maxCredits: number | u
       )
       .withRawResponse()
       .catch((err: unknown) => {
-        if (refused(err)) rmSync(askedFile(line.raw), { force: true });
+        if (refused(err)) remove(askedFile(line.raw));
         throw err;
       });
     const sound = Buffer.from(await new Response(data).arrayBuffer());
@@ -110,8 +110,8 @@ const buy = async (voice: CloudVoice, missing: Planned[], maxCredits: number | u
     const characters = Number(rawResponse.headers.get('x-character-count')) || line.text.length;
     spent += creditsFor(characters, account);
     writeFileSync(`${line.raw}.part`, sound);
-    renameSync(`${line.raw}.part`, line.raw);
-    rmSync(askedFile(line.raw), { force: true });
+    await replaceFile(`${line.raw}.part`, line.raw);
+    remove(askedFile(line.raw));
     writeJson(line.raw.replace(/\.mp3$/, '.json'), { text: line.text, characters });
     // It is paid for, so it is kept even when the measurement has doubts, and a person is asked to listen.
     console.log(`${line.id}: ${characters} characters.${await listen(line)}`);

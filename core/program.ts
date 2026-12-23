@@ -9,13 +9,11 @@ const KEEP = 20_000;
  * Runs one of your own programs and waits for it. Windows keeps pnpm, npm and many others as `.cmd` files, and Node does not start those.
  * cross-spawn does, on every system, and it keeps quotes and symbols in the arguments safe.
  */
-export const runProgram = (program: string, args: string[], cwd?: string): Promise<void> =>
+export const runProgram = (program: string, args: string[], o: { cwd?: string; env?: Record<string, string> } = {}): Promise<void> =>
   new Promise((done, fail) => {
     let output = '';
-    const child = spawn(program, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
-    const keep = (chunk: Buffer) => { output = (output + chunk.toString('utf8')).slice(-KEEP); };
-    child.stdout!.on('data', keep);
-    child.stderr!.on('data', keep);
+    const child = spawn(program, args, { cwd: o.cwd, env: { ...process.env, ...o.env }, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+    for (const stream of [child.stdout!, child.stderr!]) stream.setEncoding('utf8').on('data', (text: string) => { output = (output + text).slice(-KEEP); });
     child.on('error', (err: NodeJS.ErrnoException) => fail(Object.assign(err, { output })));
     child.on('close', (code, signal) => (code === 0 ? done() : fail(Object.assign(new Error(`it ended with ${signal ?? `code ${code}`}`), { output }))));
   });

@@ -25,10 +25,10 @@ This is the step the whole series stands on. A film can only be as right as the 
 5. Look at the real page and compare its names with what you read:
 
    ```bash
-   pnpm studio look /orders -p <id>
+   pnpm studio look orders -p <id>
    ```
 
-   It lists every name on the page and takes a picture. Add `--open "New order"` to press a button first and see what is inside its dialog. If the page and the code disagree, find out why before you write anything.
+   This opens `/orders`. It lists every name on the page and takes a picture. Add `--open "New order"` to press a button first and see what is inside its dialog. If the page and the code disagree, find out why before you write anything.
 6. Save `projects/<id>/study/modules/<module>.json`. The format is in `docs/study-format.md`, and `projects/demo/study/modules/orders.json` is a finished example.
 7. Run the check, fix this module, then go on to the next.
 

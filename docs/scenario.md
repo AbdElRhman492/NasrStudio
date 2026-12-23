@@ -69,7 +69,7 @@ In a caption, both are drawn as a button, and the film stops if the page never s
 | `{ "testId": "order-total" }` | A `data-testid` |
 | `{ "css": ".total" }` | The last resort |
 
-`pnpm studio look /orders` lists every role and name on a page. A dialog has to be open to be seen: `pnpm studio look /orders --open "New order"` presses that button first.
+`pnpm studio look orders` lists every role and name on the page `/orders`. A dialog has to be open to be seen: `pnpm studio look orders --open "New order"` presses that button first.
 
 ### When a step is done
 

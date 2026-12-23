@@ -12,6 +12,8 @@ Start with `pnpm studio doctor`. Error messages name the file or the step they a
 
 **Windows says that running scripts is disabled.** PowerShell blocks `pnpm.ps1`. Use the Command Prompt, or write `pnpm.cmd` in place of `pnpm`.
 
+**A page address turns into `C:/Program Files/Git/...`.** Git Bash does that to everything that starts with a slash. Leave the slash out: `pnpm studio look orders`.
+
 **A file cannot be changed on Windows.** Windows does not let anybody replace a file that is open. Close the film in your video player, then try again.
 
 **A browser does not start on Linux.** It needs some system libraries: `pnpm exec playwright install-deps chromium`.

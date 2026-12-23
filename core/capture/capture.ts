@@ -1,7 +1,7 @@
-import { existsSync, mkdirSync, renameSync, rmSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from 'playwright';
-import { writeJson, writeText, shown } from '../files';
+import { assertReplaceable, remove, replaceFile, shown, writeJson, writeText } from '../files';
 import { pickLabels } from '../labels';
 import { loadLabels, revisionOf, type Project } from '../project/load';
 import { EventsSchema, namedStep, scenarioKeys, type Dictionary, type EventsDoc, type Scenario } from '../schema';
@@ -25,7 +25,7 @@ const enter = async (o: { scenario: Scenario; project: Project; dir: string; arg
   if (closed) throw new Error(`Filming is closed for this project: ${closed}`);
   mkdirSync(dir, { recursive: true });
   const failure = join(dir, 'failure.png');
-  rmSync(failure, { force: true });
+  remove(failure);
   const labels = pickLabels(await loadLabels(project), scenarioKeys(scenario), scenario.values);
   let pointer: Pointer | undefined;
   const app = await openApp({ project, viewport: scenario.viewport, as: scenario.as, browserArgs: o.args, beforePages: async (page) => { pointer = await listenToPointer(page); } });
@@ -60,6 +60,8 @@ export const capture = async (o: { scenario: Scenario; project: Project; dir: st
   const { width, height } = scenario.viewport;
   const out = outputSize(scenario.viewport);
   const raw = join(dir, 'raw');
+  const file = join(raw, 'screen.mp4');
+  assertReplaceable(file);
   // This flag sets the scale. `deviceScaleFactor` records at 1080 even when 4K is asked for.
   const { app, labels, pointer, explain } = await enter({ scenario, project, dir: raw, args: [`--force-device-scale-factor=${out.scale}`, '--hide-scrollbars'] });
   try {
@@ -78,13 +80,13 @@ export const capture = async (o: { scenario: Scenario; project: Project; dir: st
         screen: { kind: 'video', file: 'raw/screen.mp4', durationMs: recording.durationMs },
         capturedAt: new Date().toISOString(), ...(revision ? { revision } : {}), labels, events,
       });
-      renameSync(temp, join(raw, 'screen.mp4'));
+      await replaceFile(temp, file);
       writeJson(join(dir, 'events.json'), doc);
-      return { events: doc, recording: { ...recording, file: join(raw, 'screen.mp4') } };
+      return { events: doc, recording: { ...recording, file } };
     } catch (err) {
       const why = await explain(err);
       await recorder.discard();
-      if (existsSync(temp)) rmSync(temp);
+      remove(temp);
       throw why;
     }
   } finally {

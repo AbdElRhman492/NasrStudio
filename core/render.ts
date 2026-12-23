@@ -1,8 +1,8 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { renderMedia, renderStill, selectComposition } from '@remotion/renderer';
 import { prepareBundle } from './bundle';
-import { CACHE, fileHash, outputFile, shown, timelineFile, writeJson, type Cut } from './files';
+import { CACHE, assertReplaceable, fileHash, outputFile, remove, shown, timelineFile, writeJson, type Cut } from './files';
 import { assertRoomToWork, renderTabs } from './preflight';
 import type { Project } from './project/load';
 import type { Timeline } from './schema';
@@ -30,11 +30,12 @@ export const renderVideo = async (o: { id: string; project: Project; timeline: T
   const { id, project, timeline, cut } = o;
   if (cut === 'voiced' && !o.voice) throw new Error('A voiced film needs its speech first');
   assertRoomToWork();
+  const file = outputFile(id, cut);
+  assertReplaceable(file);
   const started = performance.now();
   const serveUrl = await prepareBundle(id, project, timeline);
   const inputProps = { look: project.look, timeline };
   const composition = await selectComposition({ serveUrl, id: EPISODE_ID, inputProps });
-  const file = outputFile(id, cut);
   const picture = cut === 'silent' ? file : join(CACHE, `${id}-picture.mp4`);
   mkdirSync(dirname(file), { recursive: true });
 
@@ -52,7 +53,7 @@ export const renderVideo = async (o: { id: string; project: Project; timeline: T
   let sound: SoundReport | undefined;
   if (cut !== 'silent') {
     sound = await addSound({ picture, timeline, voice: cut === 'voiced' ? o.voice! : noSpeech(id), out: file });
-    rmSync(picture);
+    remove(picture);
   }
 
   const report: RenderReport = {

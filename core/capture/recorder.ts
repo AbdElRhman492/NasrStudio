@@ -4,7 +4,7 @@ import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import type { Page } from 'playwright';
-import { emptyDir, removeDir } from '../files';
+import { emptyDir, remove } from '../files';
 import { FPS, framesToMs } from '../video/lib/timing';
 
 const run = promisify(execFile);
@@ -80,7 +80,7 @@ export const startRecording = async (page: Page, o: { dir: string; width: number
   const discard = async () => {
     await page.screencast.stop().catch(() => undefined);
     await Promise.allSettled(writes);
-    removeDir(framesDir);
+    remove(framesDir);
   };
 
   return {
@@ -107,7 +107,7 @@ export const startRecording = async (page: Page, o: { dir: string; width: number
       const count = Number.parseInt(stdout, 10);
       if (!(count > 0)) throw new Error('The recording came out empty');
       // The frames are only removed once the video has been opened and counted.
-      removeDir(framesDir);
+      remove(framesDir);
       const gaps = frames.slice(1).map((f, i) => f.atMs - frames[i]!.atMs);
       return {
         file: out, durationMs: framesToMs(count), frames: frames.length,

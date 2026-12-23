@@ -1,7 +1,7 @@
 import { copyFileSync, cpSync, existsSync, linkSync } from 'node:fs';
 import { join } from 'node:path';
 import { bundle } from '@remotion/bundler';
-import { CACHE, HOME, emptyDir, episodeDir, removeDir, writeText } from './files';
+import { CACHE, HOME, emptyDir, episodeDir, remove, writeText } from './files';
 import type { Project } from './project/load';
 import { STUDIO_FONTS } from './project/theme';
 import type { Timeline } from './schema';
@@ -41,7 +41,7 @@ export const entryFile = (project: Project): string => {
 export const prepareBundle = (name: string, project: Project, timeline: Timeline): Promise<string> => {
   const outDir = join(CACHE, 'bundle', name);
   // The last bundle holds a link to the public folder, and Remotion stops if it finds one there.
-  removeDir(outDir);
+  remove(outDir);
   return bundle({
     // On Windows, Remotion copies the folder instead of linking it.
     entryPoint: entryFile(project), publicDir: stagePublic(name, project, timeline), symlinkPublicDir: true, outDir,

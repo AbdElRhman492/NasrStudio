@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
 import { EventsSchema, ScenarioSchema, TimelineSchema, type EventsDoc, type Scenario, type Timeline } from './schema';
 
 /** Where the studio's own code lives. */
@@ -16,22 +17,58 @@ export const withSlashes = (file: string, separator: string = sep): string => fi
 /** A path the way a person reads it: from the studio folder. */
 export const shown = (file: string): string => withSlashes(relative(ROOT, file));
 
-/** Windows refuses to delete a file that another program still has open, like a virus scanner. A moment later it works. */
-export const removeDir = (dir: string): void => rmSync(dir, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+/** Windows does not let anybody delete or replace a file that another program has open. A virus scanner lets go after a moment, a video player does not. */
+const TRIES = 8;
+const TRY_AGAIN_MS = 100;
+
+/** Says which file is in the way, or nothing when the error is about something else. */
+export const inUse = ({ code, path, dest }: NodeJS.ErrnoException & { dest?: string }): string | undefined => {
+  const file = dest ?? path;
+  return file && ['EBUSY', 'EPERM', 'EACCES'].includes(code ?? '') ? `${shown(file)} cannot be changed. Close it if it is open in another program, then try again` : undefined;
+};
+
+/** Finds out before a long piece of work, and not after it, that its result has nowhere to go. */
+export const assertReplaceable = (file: string): void => {
+  if (!existsSync(file)) return;
+  try {
+    closeSync(openSync(file, 'r+'));
+  } catch (err) {
+    throw new Error(inUse(err as NodeJS.ErrnoException) ?? String(err));
+  }
+};
+
+export const replaceFile = async (from: string, to: string): Promise<void> => {
+  for (let tries = 1; ; tries += 1) {
+    try {
+      return renameSync(from, to);
+    } catch (err) {
+      const why = inUse(err as NodeJS.ErrnoException);
+      if (!why) throw err;
+      if (tries === TRIES) throw new Error(why);
+      await wait(TRY_AGAIN_MS * tries);
+    }
+  }
+};
+
+/** A file or a whole folder. It is fine when there is nothing there. */
+export const remove = (path: string): void => rmSync(path, { recursive: true, force: true, maxRetries: TRIES, retryDelay: TRY_AGAIN_MS });
 export const emptyDir = (dir: string): void => {
-  removeDir(dir);
+  remove(dir);
   mkdirSync(dir, { recursive: true });
 };
 
 type Parser<T> = { parse: (v: unknown) => T };
 
-/** Some Windows editors put an invisible mark at the start of a file, and JSON does not allow it. */
-export const parseJson = (text: string): unknown => JSON.parse(text.replace(/^\uFEFF/, ''));
+/** Windows programs often put an invisible mark at the start of a text file, and the older PowerShell also writes two bytes for every letter. */
+export const readText = (file: string): string => {
+  const bytes = readFileSync(file);
+  return new TextDecoder(bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le' : 'utf-8').decode(bytes);
+};
 
 export const readJson = <T>(file: string, schema: Parser<T>): T => {
   if (!existsSync(file)) throw new Error(`File not found: ${shown(file)}`);
   try {
-    return schema.parse(parseJson(readFileSync(file, 'utf8')));
+    return schema.parse(JSON.parse(readText(file)));
   } catch (err) {
     throw new Error(`${shown(file)} has a problem:\n${problemsOf(err)}`);
   }

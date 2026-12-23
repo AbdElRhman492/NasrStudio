@@ -1,10 +1,10 @@
 import { execFile } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import type { Adapter } from '../capture/adapter';
-import { PROJECTS, ROOT, listDirs, parseJson, projectDir, readJson, readScenario } from '../files';
+import { PROJECTS, ROOT, listDirs, readText, projectDir, readJson, readScenario } from '../files';
 import { flatten } from '../labels';
 import { lastLines, runProgram, type ProgramError } from '../program';
 import type { Dictionary } from '../schema';
@@ -72,7 +72,7 @@ export const loadLabels = async (p: Project): Promise<Dictionary> => {
   const files = (p.labels?.files ?? []).map((f) => {
     const path = join(p.repoDir, f);
     if (!existsSync(path)) throw new Error(`Dictionary not found: ${path}. Fix \`labels.files\` in projects/${p.id}/project.json`);
-    return flatten(parseJson(readFileSync(path, 'utf8')));
+    return flatten(JSON.parse(readText(path)));
   });
   return Object.assign({}, ...files, (await p.adapter.labels?.()) ?? {}) as Dictionary;
 };
@@ -85,7 +85,7 @@ export const revisionOf = async (p: Project): Promise<string | undefined> =>
 export const resetData = async (p: Project): Promise<void> => {
   if (p.reset) {
     const [program, ...args] = p.reset.run;
-    await runProgram(program!, args, p.reset.in === 'repo' ? p.repoDir : p.folder).catch((err: ProgramError) => {
+    await runProgram(program!, args, { cwd: p.reset.in === 'repo' ? p.repoDir : p.folder }).catch((err: ProgramError) => {
       throw new Error(err.code === 'ENOENT' ? `The reset command needs a program called ${program}, and it is not installed` : `The reset command failed: ${lastLines(err, 5)}`);
     });
   }

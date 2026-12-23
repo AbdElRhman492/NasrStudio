@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
-import { rmSync } from 'node:fs';
 import { promisify } from 'node:util';
+import { remove } from '../files';
 import { RATE, dbToGain, writeWav, type Pcm, type Stereo } from './pcm';
 
 const run = promisify(execFile);
@@ -52,7 +52,7 @@ export const master = async (mix: Pcm | Stereo, out: string, fixedGainDb?: numbe
     }
     return now;
   } finally {
-    rmSync(raw, { force: true });
+    remove(raw);
   }
 };
 
@@ -65,6 +65,6 @@ export const levelTo = async (pcm: Pcm, lufs: number, scratch: string): Promise<
     const gain = dbToGain(lufs - now.lufs);
     return pcm.map((v) => v * gain);
   } finally {
-    rmSync(scratch, { force: true });
+    remove(scratch);
   }
 };

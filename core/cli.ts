@@ -26,6 +26,15 @@ export type Flags = {
   silent: boolean; effects: boolean; voiced: boolean;
   project?: string; voice?: string; spend?: string; by?: string; words?: string; redo?: string; repo?: string; url?: string; name?: string; language?: string; as?: string; open?: string[];
 };
+/**
+ * Git Bash on Windows, where many agents run their commands, turns `/orders` into `C:/Program Files/Git/orders` before the studio sees it.
+ * `orders` arrives as it was written.
+ */
+export const pagePath = (typed: string): string => {
+  if (/^[a-z]:[\\/]/i.test(typed)) throw new Error(`Your terminal changed the path into ${typed}. Write it without the first slash, like: pnpm studio look orders. For the first page: pnpm studio look .`);
+  return /^(\/|[a-z]+:\/\/)/i.test(typed) ? typed : `/${typed}`;
+};
+
 export type CliInput = { command: string | undefined; args: string[]; flags: Flags };
 
 const HELP = `Start here
@@ -220,7 +229,7 @@ export const runCli = async ({ command, args, flags }: CliInput): Promise<void> 
       return showCheck(await project(), flags);
     case 'look': {
       const p = await project();
-      const r = await lookAt({ project: p, path: need(args[0], 'The path of the page, like /orders'), as: flags.as, open: flags.open, dir: join(ROOT, 'status/pages', p.id) });
+      const r = await lookAt({ project: p, path: pagePath(need(args[0], 'The path of the page, like orders')), as: flags.as, open: flags.open, dir: join(ROOT, 'status/pages', p.id) });
       return console.log(`${r.outline}\n\n${shown(r.picture)}`);
     }
     case 'theme':

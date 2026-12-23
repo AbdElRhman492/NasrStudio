@@ -8,7 +8,7 @@
     "powershell",
     "-NoProfile",
     "-Command",
-    "$ErrorActionPreference = 'Stop'; Add-Type -AssemblyName System.Speech; $voice = New-Object System.Speech.Synthesis.SpeechSynthesizer; $voice.SetOutputToWaveFile('{out}'); $voice.Speak([IO.File]::ReadAllText('{textFile}')); $voice.Dispose()"
+    "$ErrorActionPreference = 'Stop'; Add-Type -AssemblyName System.Speech; $voice = New-Object System.Speech.Synthesis.SpeechSynthesizer; $voice.SetOutputToWaveFile($env:STUDIO_OUT); $voice.Speak([IO.File]::ReadAllText($env:STUDIO_TEXT_FILE)); $voice.Dispose()"
   ],
   "ext": "wav"
 }

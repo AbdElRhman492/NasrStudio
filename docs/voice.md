@@ -94,7 +94,7 @@ Every command that writes a sound file can be a voice:
 }
 ```
 
-`{text}` is the sentence, `{textFile}` is a file with the sentence in it, and `{out}` is where the sound goes. There is no shell in between, so quotes and symbols in a sentence are safe.
+`{text}` is the sentence, `{textFile}` is a file with the sentence in it, and `{out}` is where the sound goes. There is no shell in between, so quotes and symbols in a sentence are safe. The program also finds the two files in the variables `STUDIO_TEXT_FILE` and `STUDIO_OUT`, which is the safe way in a PowerShell command: `windows.json` shows it.
 
 The example project has one for each system, so you can try it at once:
 
