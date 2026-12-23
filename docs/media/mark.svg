@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="NasrStudio">
-  <g fill="none" stroke="#3D63EE" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M8 30V18A10 10 0 0 1 18 8h12"/><path d="M66 8h12a10 10 0 0 1 10 10v12"/>
-    <path d="M88 66v12a10 10 0 0 1-10 10H66"/><path d="M30 88H18A10 10 0 0 1 8 78V66"/>
-  </g>
-  <path fill="#3D63EE" d="M35 27.5c0-3.4 3.900-5.400 6.700-3.500l31 21.300c2.900 2 2.500 6.300-.7 7.700l-12.700 5.300-6.300 13.200c-1.500 3.100-5.900 3.200-7.500.1L35.700 53a4.500 4.500 0 0 1-.7-2.300z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" aria-label="NasrStudio" role="img" viewBox="0 0 96 96"><g fill="none" stroke="#3D63EE" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"><path d="M8 30V18A10 10 0 0 1 18 8h12"/><path d="M66 8h12a10 10 0 0 1 10 10v12"/><path d="M88 66v12a10 10 0 0 1-10 10H66"/><path d="M30 88H18A10 10 0 0 1 8 78V66"/></g><path fill="#3D63EE" d="M35 27.5c0-3.4 3.900-5.400 6.700-3.500l31 21.300c2.900 2 2.500 6.300-.7 7.700l-12.700 5.300-6.300 13.200c-1.500 3.100-5.900 3.200-7.500.1L35.700 53a4.500 4.500 0 0 1-.7-2.300z"/></svg>
