@@ -27,7 +27,7 @@ export const Intro: React.FC<IntroProps> = ({ frame, duration }) => {
   return (
     <AbsoluteFill dir="ltr">
       <svg width={WIDTH} height={HEIGHT} style={{ position: 'absolute' }}>
-        <Corners rect={rect} arm={96} radius={26} width={5 + 5 * (1 - close)} color={stage.ink} opacity={appear(frame, 0, 8) * 0.92} />
+        <Corners rect={rect} arm={96} radius={26} width={5 + 5 * (1 - close)} color={stage.line} opacity={appear(frame, 0, 8) * 0.92} />
       </svg>
       <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', opacity: clear * gone, filter: clear < 1 ? `blur(${(1 - clear) * 22}px)` : undefined, scale: String(1.07 - 0.07 * clear + 0.14 * open) }}>
         <Wordmark box={{ w: FRAME.w - 170, h: FRAME.h - 190 }} />

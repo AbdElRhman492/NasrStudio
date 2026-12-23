@@ -1,25 +1,25 @@
 # The look
 
-`projects/<id>/theme.json` makes the films look like your app. One color is enough:
+The studio has its own look: white, with one calm blue. A new project starts with it, and `projects/<id>/theme.json` is where you make it yours. One color is enough:
 
 ```json
 {
   "$schema": "../../schemas/theme.schema.json",
-  "accent": "#1F6F4A"
+  "accent": "#3D63EE"
 }
 ```
 
-From the accent the studio works out the stage behind your app, the glow, the words, the frames and the light. Everything you write yourself wins.
+From the accent the studio works out the stage behind your app, the glow, the words, the frames and the light. Everything you write yourself wins. Change your own project's file and leave `core/project/identity.ts` alone: that one belongs to the studio.
 
 | Field | |
 |---|---|
-| `accent` | The color of your main button |
-| `stage` | The dark color behind the app's screen |
+| `accent` | The color of your main button. Without it, the studio's blue |
+| `stage` | The color behind the app's screen. Without it, white with a breath of the accent. With a dark color, like `#10204A`, the words on it turn white |
 | `radius` | The corner radius of your cards, in pixels |
-| `logo`, `mark` | Your full logo and your symbol, in the version for dark backgrounds: `{ "file": "brand/logo.svg", "width": 320, "height": 64, "alt": "My App" }` |
+| `logo`, `mark` | Your full logo and your symbol, in the version for white backgrounds, or for dark ones if your `stage` is dark: `{ "file": "brand/logo.svg", "width": 320, "height": 64, "alt": "My App" }` |
 | `fonts` | See below |
 | `colors` | Single colors on top of the app: `accentWash`, `accentInk`, `onAccent`, `canvas`, `surface`, `border`, `text`, `textSecondary`, `success`, `successWash`, `successInk`, `warningWash`, `warningInk` |
-| `stageColors` | Single colors of the stage: `top`, `deep`, `glow`, `ink`, `inkSoft` |
+| `stageColors` | Single colors of the stage: `top`, `deep`, `glow`, `ink`, `inkSoft`, and `line` for the frames and the progress |
 
 Pictures go in `brand/`, and fonts in `fonts/`, both inside the project folder.
 

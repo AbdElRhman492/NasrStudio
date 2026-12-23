@@ -39,7 +39,7 @@ const projectOf = async (p: Project): Promise<BoardProject> => {
   for (const e of [...planned, ...extra]) series.set(e.series, [...(series.get(e.series) ?? []), entryOf(await readEpisode(e.id, p), e.title)]);
   const study = hasStudy(p) ? readStudy(p) : null;
   return {
-    id: p.id, name: p.name, accent: p.look.theme.colors.accent, language: p.language, dir: p.direction,
+    id: p.id, name: p.name, language: p.language, dir: p.direction,
     modules: study ? { studied: study.modules.length, total: study.app.modules.length, features: featuresOf(study).length } : null,
     series: [...series].map(([title, episodes]) => ({ title, episodes })),
   };

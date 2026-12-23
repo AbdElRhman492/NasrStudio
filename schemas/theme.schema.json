@@ -6,6 +6,7 @@
       "type": "string"
     },
     "accent": {
+      "default": "#3D63EE",
       "type": "string",
       "pattern": "^#[0-9A-Fa-f]{6}$"
     },
@@ -99,6 +100,10 @@
           "pattern": "^#[0-9A-Fa-f]{6}$"
         },
         "inkSoft": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "line": {
           "type": "string",
           "pattern": "^#[0-9A-Fa-f]{6}$"
         }
@@ -207,8 +212,5 @@
       "additionalProperties": false
     }
   },
-  "required": [
-    "accent"
-  ],
   "additionalProperties": false
 }

@@ -1,3 +1,4 @@
+import { IDENTITY } from '../project/identity';
 export type BoardEpisode = {
   id: string; title: string; now: string;
   stages: { name: string; state: 'done' | 'now' | 'later' }[];
@@ -6,7 +7,7 @@ export type BoardEpisode = {
   credits?: number; stopped?: string; film?: string; seconds?: number; pictures: string[];
 };
 export type BoardProject = {
-  id: string; name: string; accent: string; language: string; dir: 'ltr' | 'rtl';
+  id: string; name: string; language: string; dir: 'ltr' | 'rtl';
   modules: { studied: number; total: number; features: number } | null;
   series: { title: string; episodes: BoardEpisode[] }[];
 };
@@ -46,7 +47,7 @@ const project = (p: BoardProject) => {
   const waiting = all.filter((e) => e.needsYou);
   const words = `lang="${esc(p.language)}" dir="${p.dir}"`;
   const studied = p.modules ? `${p.modules.studied} of ${p.modules.total} modules studied, ${p.modules.features} features found. ` : 'The app has not been studied yet. ';
-  return `<section style="--accent:${p.accent}">
+  return `<section>
   <div class="top"><h1>${esc(p.name)}</h1><p>${studied}${all.length === 0 ? 'No episodes yet.' : `${done} of ${all.length} episodes finished.`}</p>
   ${waiting.length > 0 ? `<p class="call">Waiting for you: ${waiting.map((e) => `<a href="#${esc(e.id)}">${esc(e.title)}</a>`).join(', ')}</p>` : ''}</div>
   ${p.series.map((s) => `<h2><bdi>${esc(s.title)}</bdi></h2>${s.episodes.map((e) => episode(e, words)).join('')}`).join('')}
@@ -54,27 +55,26 @@ const project = (p: BoardProject) => {
 };
 
 const CSS = `
-:root{color-scheme:light dark;--bg:#fbfbfa;--ink:#1b1d1f;--soft:#5d6468;--line:#d9dcdd;--sunk:#eff1f1;--good:#1d7a4f;--bad:#9c2f22}
-@media(prefers-color-scheme:dark){:root{--bg:#17191b;--ink:#eceeee;--soft:#a3abae;--line:#33383b;--sunk:#202427;--good:#63c795;--bad:#f0978a}}
+:root{color-scheme:light;--bg:#fff;--ink:${IDENTITY.ink};--soft:${IDENTITY.soft};--line:${IDENTITY.line};--sunk:${IDENTITY.wall};--studio:${IDENTITY.blue};--bad:#a63a2e}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 ui-sans-serif,system-ui,sans-serif}
 section{max-width:900px;margin:0 auto;padding:56px 24px 72px}
 .top{position:relative;padding:30px 34px;margin-bottom:44px}
-.top::before,.top::after{content:"";position:absolute;width:34px;height:34px;border:4px solid var(--accent)}
+.top::before,.top::after{content:"";position:absolute;width:34px;height:34px;border:4px solid var(--studio)}
 .top::before{left:0;top:0;border-right:0;border-bottom:0;border-top-left-radius:12px}
 .top::after{right:0;bottom:0;border-left:0;border-top:0;border-bottom-right-radius:12px}
 h1{font-size:44px;line-height:1.1;letter-spacing:-.025em;margin:0 0 10px;font-weight:650}
 .top p{margin:0;color:var(--soft);max-width:62ch}.top .call{margin-top:12px;color:var(--ink);font-weight:600}
-a{color:inherit;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px}
+a{color:inherit;text-decoration-color:var(--studio);text-decoration-thickness:2px;text-underline-offset:3px}
 h2{font-size:23px;letter-spacing:-.01em;margin:44px 0 0;font-weight:650}
 article{padding:26px 0 28px;border-bottom:1px solid var(--line)}
 article header{display:flex;gap:6px 24px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
 h3{font-size:19px;margin:0;font-weight:600}.now{margin:0;color:var(--soft)}.waiting .now{color:var(--ink);font-weight:600}
 .stages{list-style:none;display:flex;gap:4px;padding:0;margin:14px 0 0}.stages li{flex:1;min-width:0;border-top:5px solid var(--line);padding-top:6px;font-size:13px;line-height:1.3;color:var(--soft)}
-.stages .done{border-color:var(--good)}.stages .now{border-color:var(--accent);color:var(--ink);font-weight:600}
+.stages .done{border-color:var(--studio)}.stages .now{border-color:${IDENTITY.sky};color:var(--ink);font-weight:600}
 .yours{margin:18px 0 0;padding:16px 18px;background:var(--sunk);border-radius:10px}.yours p{margin:0 0 10px}
 code,pre{font:14px/1.5 ui-monospace,Menlo,monospace}code{display:block;overflow-x:auto;white-space:pre;user-select:all}
 .stopped{margin:16px 0 0;padding:14px 18px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--bad);background:var(--sunk);border-radius:10px}
-video{display:block;width:100%;margin-top:18px;border-radius:12px;background:#000}.file{margin:8px 0 0;color:var(--soft);font-size:15px}
+video{display:block;width:100%;margin-top:18px;border-radius:12px;background:var(--sunk)}.file{margin:8px 0 0;color:var(--soft);font-size:15px}
 details{margin-top:16px}summary{cursor:pointer;font-weight:600}
 dl{margin:10px 0 0}.line{display:grid;grid-template-columns:150px 1fr;gap:18px;padding:9px 0;border-top:1px solid var(--line)}dt{color:var(--soft);font-size:14px;padding-top:2px;overflow-wrap:anywhere}dd{margin:0}dd small{display:block;color:var(--soft);font-size:15px}
 .pictures{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}.pictures img{width:100%;border-radius:8px;border:1px solid var(--line)}

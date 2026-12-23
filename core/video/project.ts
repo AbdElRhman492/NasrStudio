@@ -12,8 +12,8 @@ export type Theme = {
     success: string; successWash: string; successInk: string;
     warningWash: string; warningInk: string;
   };
-  /** The dark stage the app's screen stands on, and the words on top of it. */
-  stage: { top: string; deep: string; glow: string; ink: string; inkSoft: string };
+  /** The stage the app's screen stands on, the words on top of it, and the `line` that draws frames and progress. `light` decides how shadows and buttons are drawn. */
+  stage: { light: boolean; top: string; deep: string; glow: string; ink: string; inkSoft: string; line: string };
   /** Corner radius, in CSS pixels of the app. */
   radius: number;
   /** `latin` is for codes, numbers and Latin words inside a right-to-left sentence. */

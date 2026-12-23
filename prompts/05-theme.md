@@ -7,11 +7,11 @@
 ## Do this
 
 1. Find the app's own design values in its code: CSS variables, a Tailwind or theme config, a tokens file. Use the values the app really paints with, not the ones in an old style guide.
-2. Write `projects/<id>/theme.json`. Only `accent` is required, and everything else is worked out from it. The format is in `docs/theme.md`.
+2. Write `projects/<id>/theme.json`. It starts with the studio's own white and blue. Change `accent`, and everything else is worked out from it. The format is in `docs/theme.md`.
    - `accent`: the color of the main button
    - `radius`: the corner radius of the app's cards, in pixels
-   - `stage`: the dark color behind the app's screen. Leave it out, and it becomes a deep shade of the accent. If the brand has a dark color of its own, use that.
-   - `logo` and `mark`: copy the version made for dark backgrounds into `projects/<id>/brand/`. If there is none, leave the logo out. The app's name is then set in type, which looks better than a dark logo on a dark stage.
+   - `stage`: the color behind the app's screen. Leave it out, and it is white with a breath of the accent. If the app itself is dark, use its dark color, and the words turn white.
+   - `logo` and `mark`: copy the version made for white backgrounds into `projects/<id>/brand/`, or the light version if you chose a dark `stage`. If there is none, leave the logo out. The app's name is then set in type, which looks better than a logo nobody can see.
    - `fonts`: copy the files the app uses into `projects/<id>/fonts/`, and only if their license allows it. Otherwise leave it out. The studio comes with fonts for Latin and Arabic.
 3. Draw it:
 
@@ -20,7 +20,7 @@
    ```
 
    This paints six moments of a film on a sample page and measures the contrast of every pair of colors.
-4. Open the picture and look at it next to the app. Is it the same green? Do the corners match? Is the logo sharp, and is anything cut off?
+4. Open the picture and look at it next to the app. Is it the same color? Do the corners match? Is the logo sharp, and is anything cut off?
 
 ## Check
 

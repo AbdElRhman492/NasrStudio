@@ -1,7 +1,7 @@
 import { draw, esc, go, head, money, openForm, send, t } from '../app.js';
 import { drawing } from '../plant.js';
 
-const status = (order) => (order.packed ? `<span class="tag">${t('orders.packed')}</span>` : `<span class="tag warm">${t('orders.toPack')}</span>`);
+const status = (order) => (order.packed ? `<span class="tag">${t('orders.packed')}</span>` : `<span class="tag low">${t('orders.toPack')}</span>`);
 
 /** /orders: every order, newest first. */
 export const ordersPage = (main, state) => {

@@ -8,7 +8,7 @@ let newest;
 export const plantsPage = (main, state) => {
   const rows = state.plants.map((p) => `<tr${p.id === newest ? ' class="fresh"' : ''}>
     <td><div class="plant">${drawing(p.shape)}${esc(p.name)}</div></td><td>${t(`light.${p.light}`)}</td><td>${money(p.price)}</td>
-    <td>${p.quantity}${p.quantity < LOW ? ` <span class="tag warm">${t('plants.low')}</span>` : ''}</td>
+    <td>${p.quantity}${p.quantity < LOW ? ` <span class="tag low">${t('plants.low')}</span>` : ''}</td>
     <td><button class="quiet" data-restock="${p.id}" aria-label="${esc(t('plants.restockTitle', { name: p.name }))}">${t('plants.restock')}</button></td></tr>`);
   main.innerHTML = `${head(t('plants.title'), t('plants.count', { n: state.plants.length }), t('plants.add'))}
     <table><thead><tr><th>${t('plants.plant')}</th><th>${t('plants.light')}</th><th>${t('plants.price')}</th><th>${t('plants.stock')}</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table>`;

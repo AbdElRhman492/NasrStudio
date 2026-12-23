@@ -22,7 +22,7 @@ To do the whole job, follow `prompts/00-run-everything.md`. For one part of it, 
 | Path | What it is |
 |---|---|
 | `projects/<id>/project.json` | How to open, sign in to and reset one app |
-| `projects/<id>/theme.json` | Its colors, fonts and logo |
+| `projects/<id>/theme.json` | Its colors, fonts and logo. It starts with the studio's own look, and this is the file to change |
 | `projects/<id>/study/` | What was learned from its code, with evidence |
 | `projects/<id>/plan.json` | Series and episodes |
 | `projects/<id>/voice/` | Voices, pronunciation, and speech that was already made |

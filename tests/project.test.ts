@@ -10,6 +10,7 @@ const { flatten, pickLabels } = await import('../core/labels');
 const { initProject } = await import('../core/project/init');
 const { loadProject, ownProjects, pickProject, listProjects } = await import('../core/project/load');
 const { ProjectFileSchema, directionOf } = await import('../core/project/schema');
+const { IDENTITY } = await import('../core/project/identity');
 const { ThemeFileSchema, contrastRows, resolveTheme } = await import('../core/project/theme');
 const { contrast } = await import('../core/project/color');
 const { schemaFiles } = await import('../scripts/write-schemas');
@@ -57,12 +58,26 @@ describe('the dictionary', () => {
 
 describe('the look', () => {
   it.each(['#1F6F4A', '#3B5BDB', '#E11D48', '#F59E0B', '#111111', '#FDE047', '#7C3AED', '#06B6D4'])('is readable from the single color %s', (accent) => {
-    const rows = contrastRows(resolveTheme(ThemeFileSchema.parse({ accent }), 'ltr'));
-    expect(rows.filter((r) => !r.ok)).toEqual([]);
+    for (const stage of [undefined, '#FFFFFF', '#10204A', '#141414']) {
+      const theme = resolveTheme(ThemeFileSchema.parse({ accent, stage }), 'ltr');
+      expect(contrastRows(theme).filter((r) => !r.ok), `on ${stage ?? 'its own stage'}`).toEqual([]);
+      expect(contrast(theme.stage.line, theme.stage.top)).toBeGreaterThanOrEqual(3);
+      expect(theme.stage.light).toBe(stage === undefined || stage === '#FFFFFF');
+    }
+  });
+  it('is the studio\'s own until a project says something else', () => {
+    const own = resolveTheme(ThemeFileSchema.parse({}), 'ltr');
+    expect([own.colors.accent, own.stage.light]).toEqual([IDENTITY.blue, true]);
+    expect(ThemeFileSchema.parse(JSON.parse(readFileSync(join(HOME, 'templates/project/theme.json'), 'utf8'))).accent).toBe(IDENTITY.blue);
+  });
+  it('never shows red or orange for a result that is right', () => {
+    const done = (accent: string) => resolveTheme(ThemeFileSchema.parse({ accent }), 'ltr').colors.success;
+    expect(['#7C3AED', '#1F6F4A'].map(done)).toEqual(['#7C3AED', '#1F6F4A']);
+    expect(['#E11D48', '#F59E0B', '#111111'].map(done)).toEqual([IDENTITY.blue, IDENTITY.blue, IDENTITY.blue]);
   });
   it('lets a color you set win, and says when that makes words hard to read', () => {
-    const theme = resolveTheme(ThemeFileSchema.parse({ accent: '#3B5BDB', stage: '#C8D4FF' }), 'ltr');
-    expect(theme.stage.top).toBe('#C8D4FF');
+    const theme = resolveTheme(ThemeFileSchema.parse({ accent: '#3B5BDB', stage: '#7C88B8' }), 'ltr');
+    expect(theme.stage.top).toBe('#7C88B8');
     expect(contrastRows(theme).filter((r) => !r.ok).map((r) => r.name)).toContain('caption on the stage');
   });
   it('takes files only from its own two folders', () => {

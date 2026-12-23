@@ -14,7 +14,7 @@ const project = (id: string, language: string, theme: object = {}) => {
   put(join(root, `projects/${id}/project.json`), { schemaVersion: 1, id, name: 'Sample', repo: '.', url: 'http://localhost:3000', language });
   put(join(root, `projects/${id}/theme.json`), { accent: '#1F6F4A', ...theme });
 };
-/** Draws the middle of the first step, and returns the picture as a grid of 96 by 54 grey values. */
+/** Draws the middle of the first step, and returns the picture as a grid of 96 by 54 points, each with its red, green and blue. */
 const draw = async (id: string, change: (s: ReturnType<typeof sampleScenario>) => void = () => undefined): Promise<Buffer> => {
   const p = await loadProject(id);
   const scenario = sampleScenario(p.direction, id);
@@ -23,10 +23,13 @@ const draw = async (id: string, change: (s: ReturnType<typeof sampleScenario>) =
   const file = join(root, `${id}.png`);
   const scene = timeline.scenes.find((s) => s.kind === 'step')!;
   await renderPictures({ name: id, project: p, timeline, shots: [{ frame: scene.from + Math.round(scene.duration / 2), file }] });
-  return execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-vf', 'scale=96:54,format=gray', '-f', 'rawvideo', '-']);
+  return execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-vf', 'scale=96:54,format=rgb24', '-f', 'rawvideo', '-']);
 };
-/** The brightest spot in the row of the captions, between two shares of the width. */
-const brightest = (grid: Buffer, from: number, to: number) => Math.max(...[...grid].filter((_, i) => i % 96 >= from * 96 && i % 96 < to * 96 && i >= 96 * 47));
+/** How yellow the row of the captions gets, between two shares of the width. The badge of a draft is the only yellow thing there. */
+const yellow = (grid: Buffer, from: number, to: number) => {
+  const points = Array.from({ length: 96 * 54 }, (_, i) => i).filter((i) => i % 96 >= from * 96 && i % 96 < to * 96 && i >= 96 * 47);
+  return Math.max(...points.map((i) => grid[i * 3]! - grid[i * 3 + 2]!));
+};
 
 beforeAll(() => {
   project('left', 'en');
@@ -39,8 +42,8 @@ afterAll(() => remove(root));
 it('draws a film in both directions', async () => {
   const [left, right] = [await draw('left'), await draw('right')];
   expect(new Set(left).size).toBeGreaterThan(40);
-  // The name of the app stands at the end of the line: on the right in English, on the left in Arabic.
-  const ends = (g: Buffer) => [brightest(g, 0.02, 0.14), brightest(g, 0.86, 0.98)] as const;
+  // The badge stands at the end of the line: on the right in English, on the left in Arabic.
+  const ends = (g: Buffer) => [yellow(g, 0.02, 0.14), yellow(g, 0.86, 0.98)] as const;
   expect(ends(left)[1]).toBeGreaterThan(ends(left)[0] + 20);
   expect(ends(right)[0]).toBeGreaterThan(ends(right)[1] + 20);
 });

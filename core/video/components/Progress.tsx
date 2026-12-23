@@ -31,8 +31,8 @@ export const Progress: React.FC<{ timeline: Timeline; frame: number }> = ({ time
         {parts.map((c) => {
           const done = Math.min(1, Math.max(0, (frame - c.from) / c.duration));
           return (
-            <div key={c.from} style={{ flex: 1, height: 6, borderRadius: 3, background: 'rgba(255,255,255,.2)', overflow: 'hidden' }}>
-              <div style={{ width: `${done * 100}%`, height: '100%', borderRadius: 3, background: stage.ink }} />
+            <div key={c.from} style={{ flex: 1, height: 6, borderRadius: 3, background: `color-mix(in srgb, ${stage.line} 20%, transparent)`, overflow: 'hidden' }}>
+              <div style={{ width: `${done * 100}%`, height: '100%', borderRadius: 3, background: stage.line }} />
             </div>
           );
         })}

@@ -34,7 +34,7 @@ export const SampleScreen: React.FC<{ timeline: Timeline; srcMs: number }> = ({ 
       ))}
       {open ? (
         <>
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(15,18,24,.34)' }} />
+          <div style={{ position: 'absolute', inset: 0, background: `color-mix(in srgb, ${colors.accentInk} 30%, transparent)` }} />
           <div style={{ ...at('dialog'), background: colors.surface, borderRadius: radius + 4, padding: 28, boxShadow: '0 24px 60px rgba(0,0,0,.25)' }}>
             <div style={{ fontSize: 21, fontWeight: 600 }}>{t.dialog}</div>
             <div style={{ marginTop: 20, fontSize: 15, color: colors.textSecondary }}>{t.name}</div>

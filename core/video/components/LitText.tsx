@@ -12,13 +12,17 @@ const FOCUS_LEAD = 4;
 /** The name of a button, drawn like a button. It lights up the moment it is said. */
 const Label: React.FC<{ text: string; lit: number }> = ({ text, lit }) => {
   const { stage, colors, radius } = useTheme();
+  // On a light stage the button fills with the brand color, as in the app. On a dark one it turns white.
+  const { quiet, bright, ring, shadow } = stage.light
+    ? { quiet: { ink: colors.accentInk, fill: colors.accentWash }, bright: { ink: colors.onAccent, fill: colors.accent }, ring: stage.line, shadow: colors.accent }
+    : { quiet: { ink: stage.ink, fill: 'rgba(255,255,255,.12)' }, bright: { ink: colors.accentInk, fill: '#fff' }, ring: '#fff', shadow: '#000' };
   return (
     <span
       style={{
         display: 'inline-block', padding: '0 .42em', margin: '0 .04em', borderRadius: `${Math.min(radius, 16) / 36}em`, lineHeight: 1.3, whiteSpace: 'nowrap', fontWeight: 600,
-        color: `color-mix(in srgb, ${colors.accentInk} ${lit * 100}%, ${stage.ink})`,
-        background: `color-mix(in srgb, #fff ${lit * 100}%, rgba(255,255,255,.12))`,
-        boxShadow: `inset 0 0 0 2px rgba(255,255,255,${0.34 * (1 - lit)}), 0 6px 22px rgba(0,0,0,${0.3 * lit})`,
+        color: `color-mix(in srgb, ${bright.ink} ${lit * 100}%, ${quiet.ink})`,
+        background: `color-mix(in srgb, ${bright.fill} ${lit * 100}%, ${quiet.fill})`,
+        boxShadow: `inset 0 0 0 2px color-mix(in srgb, ${ring} ${34 * (1 - lit)}%, transparent), 0 6px 22px color-mix(in srgb, ${shadow} ${30 * lit}%, transparent)`,
         scale: String(1 + 0.05 * Math.sin(Math.PI * lit)),
       }}
     >

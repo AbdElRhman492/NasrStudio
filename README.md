@@ -12,7 +12,7 @@ Nobody recorded that screen by hand, and nobody edited it. The script is [one JS
 You download the studio next to your project, point your coding agent at it, and say go. Then:
 
 1. **It studies your app from the code.** Every module, every feature, every step and rule. Each claim carries a quote from your files, and the studio looks the quote up. What cannot be proven becomes a question for you.
-2. **It takes on your look.** Your colors, your font, your corners, your logo.
+2. **It takes on your look.** Your colors, your font, your corners, your logo. Until you choose them, films wear the studio's own white and blue.
 3. **It plans the series.** One question per episode, in the order people need them, with no feature forgotten.
 4. **It writes each script and tries it on the running app.** If a button is not there, you find out now and not in the film.
 5. **It films and renders.** 4K recording, a calm camera, a cursor that moves like a hand, captions, subtitles, and a check that the result was really saved.
