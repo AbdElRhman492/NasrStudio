@@ -20,6 +20,8 @@ Start with `pnpm studio doctor`. Error messages name the file or the step they a
 
 **The element was not found.** Open `failure.png`, which is named in the message. Then run `pnpm studio look <path>` to see how the page really calls it. An element without a name is a problem for people with a screen reader too, so the best fix is in the app.
 
+**The `waitFor` is already true before the step.** It names something that was on the page all along, so it cannot show that the step worked. Wait for something new: a dialog, a new row, a changed total. If something should disappear, use `gone`.
+
 **The result was gone after reloading the page.** The app showed the result without saving it, or it lives on another page. If the app is right, take `afterReload` out of the proof.
 
 **It worked yesterday, and today the record already exists.** Give the project a `reset` command, so each take starts with the same data.
