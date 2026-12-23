@@ -1,0 +1,21 @@
+node_modules/
+.cache/
+.browsers/
+.DS_Store
+
+# Recordings and rendered videos are heavy and can be made again.
+episodes/*/raw/
+episodes/*/rehearsal/
+episodes/*/exports/
+episodes/*/audio/*
+!episodes/*/audio/import/
+releases/
+status/
+
+# Secrets and browser sessions
+.env
+.env.*
+!.env.example
+storage-state*.json
+*.pem
+*.key

@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schemas/plan.schema.json",
+  "schemaVersion": 1,
+  "series": [
+    {
+      "id": "first-day",
+      "title": "Your first day",
+      "episodes": [
+        { "id": "first-sale", "title": "How do I add a plant and sell it?", "result": "A new plant on the shelf, and its first order.", "features": ["plants.add", "orders.create"] },
+        { "id": "pack-an-order", "title": "How do I pack an order?", "result": "An order that is ready to hand over.", "features": ["orders.pack"], "after": ["first-sale"] }
+      ]
+    },
+    {
+      "id": "every-week",
+      "title": "Every week",
+      "episodes": [
+        { "id": "restock", "title": "More of the same plant arrived. What now?", "result": "The right number on the shelf.", "features": ["plants.restock"], "after": ["first-sale"] }
+      ]
+    }
+  ],
+  "leftOut": [{ "feature": "customers.add", "reason": "Two fields and one button. The page explains itself." }]
+}

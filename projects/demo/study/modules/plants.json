@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../schemas/module.schema.json",
+  "schemaVersion": 1,
+  "id": "plants",
+  "name": "Plants",
+  "purpose": "Everything on the shelf: what it is, the light it likes, its price, and how many are left.",
+  "screens": [
+    { "path": "/plants", "title": "Plants", "evidence": [{ "file": "public/app.js", "quote": "{ path: /^\\/$|^\\/plants$/, nav: 'plants', draw: plantsPage }" }] }
+  ],
+  "features": [
+    {
+      "id": "plants.add",
+      "name": "Add a plant",
+      "does": "Puts a new kind of plant on the shelf, ready to sell.",
+      "path": "/plants",
+      "steps": [
+        {
+          "do": "Press {{plants.add}}",
+          "see": "A form called {{plants.add}} opens",
+          "evidence": [{ "file": "public/pages/plants.js", "quote": "title: t('plants.add'), action: t('plants.save')" }]
+        },
+        {
+          "do": "Fill in {{plants.name}}, {{plants.light}}, {{plants.price}} and {{plants.quantity}}",
+          "see": "Each field keeps what you wrote",
+          "evidence": [{ "file": "public/pages/plants.js", "quote": "{ id: 'price', label: t('plants.price'), number: true }" }]
+        },
+        {
+          "do": "Press {{plants.save}}",
+          "see": "The form closes, and the plant is the first row on the shelf",
+          "evidence": [
+            { "file": "public/pages/plants.js", "quote": "state.plants.unshift(plant);" },
+            { "file": "server.mjs", "quote": "db.plants.unshift(plant);" }
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "text": "A plant is not saved without a name, a price above zero and a quantity.",
+          "evidence": [{ "file": "server.mjs", "quote": "if (!name || !(price > 0) || !(quantity >= 0)) throw new Error('A plant needs a name, a price and a quantity');" }]
+        }
+      ]
+    },
+    {
+      "id": "plants.restock",
+      "name": "Restock a plant",
+      "does": "Adds what just arrived to the number on the shelf.",
+      "path": "/plants",
+      "steps": [
+        {
+          "do": "Press {{plants.restock}} beside the plant",
+          "see": "A form with the name of that plant opens",
+          "evidence": [{ "file": "public/pages/plants.js", "quote": "title: t('plants.restockTitle', { name: plant.name }), action: t('plants.saveStock')" }]
+        },
+        {
+          "do": "Write how many arrived under {{plants.arrived}}, then press {{plants.saveStock}}",
+          "see": "The number on the shelf goes up by that much",
+          "evidence": [{ "file": "server.mjs", "quote": "plant.quantity += arrived;" }]
+        }
+      ],
+      "rules": [
+        {
+          "text": "{{plants.low}} shows beside a plant when fewer than 5 are left.",
+          "evidence": [
+            { "file": "public/pages/plants.js", "quote": "const LOW = 5;" },
+            { "file": "public/pages/plants.js", "quote": "p.quantity < LOW" }
+          ]
+        }
+      ]
+    }
+  ]
+}

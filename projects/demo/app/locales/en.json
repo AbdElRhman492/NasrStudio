@@ -1,0 +1,14 @@
+{
+  "app": { "name": "Fernhouse", "money": "${amount}" },
+  "nav": { "plants": "Plants", "orders": "Orders", "customers": "Customers" },
+  "light": { "bright": "Bright light", "shade": "Shade", "indirect": "Indirect light" },
+  "plants": {
+    "title": "Plants", "count": "{n} kinds on the shelf", "add": "Add plant", "plant": "Plant", "name": "Plant name", "light": "Light", "price": "Price", "quantity": "Quantity",
+    "stock": "On the shelf", "save": "Save plant", "restock": "Restock", "restockTitle": "Restock {name}", "arrived": "How many arrived", "saveStock": "Add to shelf", "low": "Running low"
+  },
+  "orders": {
+    "title": "Orders", "count": "{n} orders this week", "new": "New order", "number": "Order", "customer": "Customer", "plant": "Plant", "quantity": "Quantity", "total": "Total", "status": "Status",
+    "place": "Place order", "toPack": "To pack", "packed": "Packed", "pack": "Mark as packed", "heading": "Order {number}", "left": "{n} left on the shelf", "tooMany": "Only {n} left on the shelf", "choose": "Choose one"
+  },
+  "customers": { "title": "Customers", "count": "{n} people buy from you", "add": "Add customer", "name": "Full name", "town": "Town", "save": "Save customer" }
+}

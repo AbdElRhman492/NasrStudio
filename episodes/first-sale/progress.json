@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "rehearsal": {
+    "script": "1066f5554630f6bc48b21f57",
+    "pictures": [
+      "episodes/first-sale/rehearsal/01-add.png",
+      "episodes/first-sale/rehearsal/02-name.png",
+      "episodes/first-sale/rehearsal/03-save.png",
+      "episodes/first-sale/rehearsal/04-orders.png",
+      "episodes/first-sale/rehearsal/05-customer.png",
+      "episodes/first-sale/rehearsal/06-total.png",
+      "episodes/first-sale/rehearsal/07-place.png",
+      "episodes/first-sale/rehearsal/08-proof.png"
+    ],
+    "at": "2026-12-23T18:01:57.147Z"
+  },
+  "recording": {
+    "steps": "f40d0055c10db0fa9c705a33",
+    "at": "2026-12-23T18:02:51.783Z"
+  }
+}

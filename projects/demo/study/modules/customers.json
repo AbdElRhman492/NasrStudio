@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../../schemas/module.schema.json",
+  "schemaVersion": 1,
+  "id": "customers",
+  "name": "Customers",
+  "purpose": "Who buys here, and the town they live in.",
+  "screens": [
+    { "path": "/customers", "title": "Customers", "evidence": [{ "file": "public/app.js", "quote": "{ path: /^\\/customers$/, nav: 'customers', draw: customersPage }" }] }
+  ],
+  "features": [
+    {
+      "id": "customers.add",
+      "name": "Add a customer",
+      "does": "Puts a person on the list, so an order can be taken in their name.",
+      "path": "/customers",
+      "steps": [
+        {
+          "do": "Press {{customers.add}}",
+          "see": "A form called {{customers.add}} opens",
+          "evidence": [{ "file": "public/pages/customers.js", "quote": "title: t('customers.add'), action: t('customers.save')" }]
+        },
+        {
+          "do": "Write the {{customers.name}} and the {{customers.town}}, then press {{customers.save}}",
+          "see": "The customer is the first row of the list",
+          "evidence": [{ "file": "public/pages/customers.js", "quote": "state.customers.unshift(await send('addCustomer', values));" }]
+        }
+      ],
+      "rules": [
+        {
+          "text": "A customer needs both a name and a town.",
+          "evidence": [{ "file": "server.mjs", "quote": "if (!name || !town) throw new Error('A customer needs a name and a town');" }]
+        }
+      ]
+    }
+  ]
+}

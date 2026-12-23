@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../schemas/app.schema.json",
+  "schemaVersion": 1,
+  "summary": "Fernhouse is for a small plant nursery. It keeps a shelf of plants with prices and quantities, takes orders from customers, and lowers the shelf by itself with every order.",
+  "audience": "The person at the counter of a plant nursery, using Fernhouse for the first time.",
+  "modules": [
+    { "id": "plants", "name": "Plants", "why": "Nothing can be sold before it is on the shelf." },
+    { "id": "orders", "name": "Orders", "why": "This is the daily work: take an order, then pack it." },
+    { "id": "customers", "name": "Customers", "why": "An order needs a customer who is already on the list." }
+  ]
+}

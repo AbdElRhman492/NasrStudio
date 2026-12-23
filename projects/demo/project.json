@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/project.schema.json",
+  "schemaVersion": 1,
+  "id": "demo",
+  "name": "Fernhouse",
+  "repo": "projects/demo/app",
+  "language": "en",
+  "labels": { "files": ["locales/en.json"] },
+  "sound": "effects",
+  "approvals": false,
+  "study": { "routes": ["public/pages/*.js"] }
+}

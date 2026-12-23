@@ -1,0 +1,14 @@
+{
+  "app": { "name": "مشتل فيرن", "money": "{amount} جنيه" },
+  "nav": { "plants": "النباتات", "orders": "الطلبات", "customers": "العملاء" },
+  "light": { "bright": "ضوء قوي", "shade": "ظل", "indirect": "ضوء غير مباشر" },
+  "plants": {
+    "title": "النباتات", "count": "{n} أنواع على الرف", "add": "إضافة نبات", "plant": "النبات", "name": "اسم النبات", "light": "الإضاءة", "price": "السعر", "quantity": "الكمية",
+    "stock": "على الرف", "save": "حفظ النبات", "restock": "زيادة الكمية", "restockTitle": "زيادة كمية {name}", "arrived": "وصل كام واحد", "saveStock": "إضافة للرف", "low": "قرب يخلص"
+  },
+  "orders": {
+    "title": "الطلبات", "count": "{n} طلبات الأسبوع ده", "new": "طلب جديد", "number": "الطلب", "customer": "العميل", "plant": "النبات", "quantity": "الكمية", "total": "الإجمالي", "status": "الحالة",
+    "place": "تأكيد الطلب", "toPack": "مستني التغليف", "packed": "اتغلّف", "pack": "تم التغليف", "heading": "طلب رقم {number}", "left": "باقي {n} على الرف", "tooMany": "باقي {n} بس على الرف", "choose": "اختار"
+  },
+  "customers": { "title": "العملاء", "count": "{n} بيشتروا منك", "add": "إضافة عميل", "name": "الاسم بالكامل", "town": "المدينة", "save": "حفظ العميل" }
+}

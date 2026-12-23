@@ -1,0 +1,252 @@
+{
+  "$schema": "../../schemas/scenario.schema.json",
+  "schemaVersion": 1,
+  "id": "first-sale-ar",
+  "project": "demo-ar",
+  "title": "إزاي أضيف نبات وأبيعه؟",
+  "result": "نبات جديد على الرف، وأول طلب عليه.",
+  "summary": "خانات للنبات، وخانات للطلب، والعدد بيتحسب لوحده.",
+  "next": "إزاي أغلّف طلب؟",
+  "startPath": "/plants",
+  "features": [
+    "plants.add",
+    "orders.create"
+  ],
+  "steps": [
+    {
+      "id": "add",
+      "action": "click",
+      "chapter": "ضيف النبات",
+      "caption": "وصلك نبات جديد؟ اضغط {{plants.add}}",
+      "phrase": 2,
+      "target": {
+        "role": "button",
+        "name": "{{plants.add}}"
+      },
+      "waitFor": {
+        "dialog": "{{plants.add}}"
+      },
+      "camera": {
+        "zoom": 1.35,
+        "focus": "target"
+      },
+      "effects": [
+        "cursor",
+        "ripple",
+        "spotlight"
+      ]
+    },
+    {
+      "id": "name",
+      "action": "fill",
+      "caption": "اكتب اسمه، واختار إضاءته، وبعدها السعر، وعندك كام",
+      "target": {
+        "role": "textbox",
+        "name": "{{plants.name}}"
+      },
+      "value": "سرخس فضي",
+      "waitFor": {
+        "fieldUpdated": true
+      },
+      "camera": {
+        "zoom": 1.5,
+        "focus": "scene"
+      }
+    },
+    {
+      "id": "light",
+      "joins": true,
+      "phrase": 2,
+      "action": "select",
+      "target": {
+        "role": "combobox",
+        "name": "{{plants.light}}"
+      },
+      "option": "{{light.shade}}",
+      "waitFor": {
+        "fieldUpdated": true
+      },
+      "camera": {
+        "zoom": 1.5,
+        "focus": "scene"
+      }
+    },
+    {
+      "id": "price",
+      "joins": true,
+      "phrase": 3,
+      "action": "fill",
+      "target": {
+        "role": "textbox",
+        "name": "{{plants.price}}"
+      },
+      "value": "185",
+      "waitFor": {
+        "fieldUpdated": true
+      },
+      "camera": {
+        "zoom": 1.5,
+        "focus": "scene"
+      }
+    },
+    {
+      "id": "quantity",
+      "joins": true,
+      "phrase": 4,
+      "action": "fill",
+      "target": {
+        "role": "textbox",
+        "name": "{{plants.quantity}}"
+      },
+      "value": "6",
+      "waitFor": {
+        "fieldUpdated": true
+      },
+      "camera": {
+        "zoom": 1.5,
+        "focus": "scene"
+      }
+    },
+    {
+      "id": "save",
+      "action": "click",
+      "caption": "اضغط {{plants.save}}، وهينزل على الرف",
+      "target": {
+        "role": "button",
+        "name": "{{plants.save}}"
+      },
+      "waitFor": {
+        "target": {
+          "role": "row",
+          "contains": "سرخس فضي"
+        }
+      },
+      "camera": {
+        "zoom": 1.5,
+        "focus": "target"
+      }
+    },
+    {
+      "id": "orders",
+      "action": "click",
+      "chapter": "سجّل الطلب",
+      "caption": "دلوقتي بيعه. افتح {{nav.orders}}، واضغط {{orders.new}}",
+      "phrase": 2,
+      "target": {
+        "role": "link",
+        "name": "{{nav.orders}}"
+      },
+      "waitFor": {
+        "path": "/orders"
+      }
+    },
+    {
+      "id": "new-order",
+      "joins": true,
+      "phrase": 3,
+      "action": "click",
+      "target": {
+        "role": "button",
+        "name": "{{orders.new}}"
+      },
+      "waitFor": {
+        "dialog": "{{orders.new}}"
+      }
+    },
+    {
+      "id": "customer",
+      "action": "select",
+      "caption": "اختار مين بيشتري، وأنهي نبات، وكام واحد",
+      "target": {
+        "role": "combobox",
+        "name": "{{orders.customer}}"
+      },
+      "option": "نادية كمال",
+      "waitFor": {
+        "fieldUpdated": true
+      },
+      "camera": {
+        "zoom": 1.5,
+        "focus": "scene"
+      }
+    },
+    {
+      "id": "plant",
+      "joins": true,
+      "phrase": 2,
+      "action": "select",
+      "target": {
+        "role": "combobox",
+        "name": "{{orders.plant}}"
+      },
+      "option": "سرخس فضي",
+      "waitFor": {
+        "fieldUpdated": true
+      },
+      "camera": {
+        "zoom": 1.5,
+        "focus": "scene"
+      }
+    },
+    {
+      "id": "how-many",
+      "joins": true,
+      "phrase": 3,
+      "action": "fill",
+      "target": {
+        "role": "textbox",
+        "name": "{{orders.quantity}}"
+      },
+      "value": "2",
+      "waitFor": {
+        "fieldUpdated": true
+      },
+      "camera": {
+        "zoom": 1.5,
+        "focus": "scene"
+      }
+    },
+    {
+      "id": "total",
+      "action": "point",
+      "caption": "الإجمالي بيتحسب لوحده",
+      "target": {
+        "testId": "order-total"
+      },
+      "camera": {
+        "zoom": 1.5,
+        "focus": "target"
+      },
+      "effects": [
+        "cursor",
+        "spotlight"
+      ]
+    },
+    {
+      "id": "place",
+      "action": "click",
+      "caption": "اضغط {{orders.place}}",
+      "target": {
+        "role": "button",
+        "name": "{{orders.place}}"
+      },
+      "waitFor": {
+        "path": "/orders/*"
+      },
+      "camera": {
+        "zoom": 1.5,
+        "focus": "target"
+      }
+    }
+  ],
+  "proof": {
+    "expect": {
+      "customer": "نادية كمال",
+      "plant": "سرخس فضي",
+      "total": "370.00 جنيه",
+      "left": "باقي 4 على الرف"
+    },
+    "afterReload": true,
+    "caption": "الطلب اتحفظ، وباقي أربعة على الرف"
+  }
+}

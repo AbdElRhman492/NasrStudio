@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schemas/project.schema.json",
+  "schemaVersion": 1,
+  "id": "demo-ar",
+  "name": "مشتل فيرن",
+  "repo": "projects/demo/app",
+  "language": "ar-EG",
+  "timezone": "Africa/Cairo",
+  "labels": { "files": ["locales/ar.json"] },
+  "sound": "effects",
+  "approvals": false,
+  "strings": { "next": "الحلقة الجاية", "done": "تم، والنتيجة قدامك.", "step": "خطوة {n} من {total}", "draft": "مسودة: شاشة تجريبية" }
+}

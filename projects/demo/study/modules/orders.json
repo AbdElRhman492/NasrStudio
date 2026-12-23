@@ -1,0 +1,69 @@
+{
+  "$schema": "../../../../schemas/module.schema.json",
+  "schemaVersion": 1,
+  "id": "orders",
+  "name": "Orders",
+  "purpose": "Who bought what, what it came to, and whether it is packed.",
+  "screens": [
+    { "path": "/orders", "title": "Orders", "evidence": [{ "file": "public/app.js", "quote": "{ path: /^\\/orders$/, nav: 'orders', draw: ordersPage }" }] },
+    { "path": "/orders/1042", "title": "One order", "evidence": [{ "file": "public/app.js", "quote": "nav: 'orders', draw: orderPage }" }] }
+  ],
+  "features": [
+    {
+      "id": "orders.create",
+      "name": "Take an order",
+      "does": "Records a sale and lowers the shelf by the same number.",
+      "path": "/orders",
+      "steps": [
+        {
+          "do": "Press {{orders.new}}",
+          "see": "A form called {{orders.new}} opens",
+          "evidence": [{ "file": "public/pages/orders.js", "quote": "title: t('orders.new'), action: t('orders.place')" }]
+        },
+        {
+          "do": "Choose the {{orders.customer}} and the {{orders.plant}}, and write the {{orders.quantity}}",
+          "see": "{{orders.total}} changes as you write",
+          "evidence": [{ "file": "public/pages/orders.js", "quote": "money((chosen?.price ?? 0) * (quantity || 0))" }]
+        },
+        {
+          "do": "Press {{orders.place}}",
+          "see": "The page of the new order opens, with how many are left on the shelf",
+          "evidence": [
+            { "file": "public/pages/orders.js", "quote": "history.pushState(null, '', `/orders/${placed.number}`);" },
+            { "file": "public/pages/orders.js", "quote": "t('orders.left', { n: plant.quantity })" }
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "text": "You cannot sell more than there are on the shelf.",
+          "evidence": [
+            { "file": "public/pages/orders.js", "quote": "if (values.quantity > plant.quantity) throw new Error(t('orders.tooMany', { n: plant.quantity }));" },
+            { "file": "server.mjs", "quote": "if (!(quantity > 0) || quantity > plant.quantity)" }
+          ]
+        },
+        {
+          "text": "The shelf goes down when the order is placed, not when it is packed.",
+          "evidence": [{ "file": "server.mjs", "quote": "plant.quantity -= quantity;" }]
+        }
+      ]
+    },
+    {
+      "id": "orders.pack",
+      "name": "Pack an order",
+      "does": "Marks an order as ready to hand over.",
+      "path": "/orders/1042",
+      "steps": [
+        {
+          "do": "On the page of the order, press {{orders.pack}}",
+          "see": "{{orders.toPack}} becomes {{orders.packed}}, and the button is gone",
+          "evidence": [
+            { "file": "public/pages/orders.js", "quote": "Object.assign(order, await send('packOrder', { number: order.number })); draw();" },
+            { "file": "public/pages/orders.js", "quote": "${order.packed ? '' : `<p><button data-pack>" }
+          ]
+        }
+      ],
+      "questions": ["The rows on the Orders page are not links, so an older order can only be opened by its address. Is that on purpose?"]
+    }
+  ]
+}

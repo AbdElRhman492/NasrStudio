@@ -1,0 +1,14 @@
+{
+  "ltr": {
+    "page": "Items", "menu": ["Home", "Items", "People", "Settings"], "add": "New item", "dialog": "New item", "name": "Name", "save": "Save",
+    "value": "First item", "rows": ["Sample item one", "Sample item two", "Sample item three"], "status": "Ready",
+    "title": "How will my episodes look?", "result": "Your colors, your fonts and your logo.",
+    "open": "Press [[New item]]", "type": "Write the name, then press [[Save]]", "done": "The new item is in the list", "summary": "This is a sample. Your own screens come next."
+  },
+  "rtl": {
+    "page": "الأصناف", "menu": ["الرئيسية", "الأصناف", "الأشخاص", "الإعدادات"], "add": "صنف جديد", "dialog": "صنف جديد", "name": "الاسم", "save": "حفظ",
+    "value": "الصنف الأول", "rows": ["صنف تجريبي 1", "صنف تجريبي 2", "صنف تجريبي 3"], "status": "جاهز",
+    "title": "شكل الحلقات هيبقى إيه؟", "result": "بألوانك وخطوطك ولوجو مشروعك.",
+    "open": "اضغط [[صنف جديد]]", "type": "اكتب الاسم، وبعدها اضغط [[حفظ]]", "done": "الصنف الجديد ظهر في القايمة", "summary": "دي عينة. شاشاتك الحقيقية جاية بعدها."
+  }
+}

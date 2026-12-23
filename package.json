@@ -1,0 +1,39 @@
+{
+  "name": "nasr-studio",
+  "version": "0.1.0",
+  "description": "Turn the app you already built into a finished video course. An AI agent studies your code, NasrStudio checks every claim, films the real screens and renders the episodes.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "studio": "tsx studio.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "schemas": "tsx scripts/write-schemas.ts",
+    "check": "pnpm typecheck && pnpm test"
+  },
+  "dependencies": {
+    "@elevenlabs/elevenlabs-js": "2.85.0",
+    "@remotion/bundler": "4.0.551",
+    "@remotion/captions": "4.0.551",
+    "@remotion/cli": "4.0.551",
+    "@remotion/media": "4.0.551",
+    "@remotion/renderer": "4.0.551",
+    "playwright": "1.66.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551",
+    "tsx": "4.23.16",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.3",
+    "@types/react": "19.3.4",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

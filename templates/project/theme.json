@@ -1,0 +1,4 @@
+{
+  "$schema": "../../schemas/theme.schema.json",
+  "accent": "#3B5BDB"
+}
