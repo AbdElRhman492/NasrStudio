@@ -23,7 +23,7 @@
    `--language` is the language of the app's screens. The films use the same one. For Arabic, Hebrew, Persian or Urdu the whole film turns right to left by itself.
 3. Fill in `projects/<id>/project.json`. Every field is explained in `docs/project-file.md`. Look for:
    - `labels.files`: the JSON translation files for that language. If the app has none, leave it out.
-   - `study.routes`: patterns for the files that each stand for one page, such as `src/app/**/page.tsx` or `src/pages/**/*.vue`. This is how the studio notices a page nobody studied. If all pages are listed in one router file, leave it empty and be extra careful in step 2.
+   - `study.routes`: patterns for the files that each stand for one page, such as `src/app/**/page.tsx` or `src/pages/**/*.vue`. This is how the studio notices a page nobody studied. If the pages are files and a router lists them too, use the page files. Only if there is no file per page, leave it empty and be extra careful in step 2.
    - `signIn`: the path, the exact labels of the two fields and the button, and what is visible once you are in.
    - `hide`: selectors for cookie bars, chat bubbles and developer badges.
    - `storage`: values that mark a welcome tour as already seen.

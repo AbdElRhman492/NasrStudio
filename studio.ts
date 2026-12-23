@@ -30,6 +30,7 @@ try {
       name: { type: 'string' },
       language: { type: 'string' },
       as: { type: 'string' },
+      open: { type: 'string', multiple: true },
     },
   });
   runCli({ command: positionals[0], args: positionals.slice(1), flags: values }).catch(fail);

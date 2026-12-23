@@ -10,7 +10,7 @@ The check in step 3 proves that every quote exists. It cannot know whether the q
 
 1. **Read the evidence in its place.** Open the file, and read what is around the quote. Does it really prove the sentence? Is there a condition above it that changes the meaning? Is it dead code, or behind a flag that is off?
 2. **Walk through the steps on the real screen.** Use `pnpm studio look <path> -p <id>` for each page. Are the names there, spelled the same way? Is a step missing between two others?
-3. **Try to break each rule.** Look for a second place in the code that says something else. What the server enforces is the truth, and what the form shows is only a hint.
+3. **Try to break each rule.** Look for a second place in the code that says something else. What the server enforces is the truth, and what the form shows is only a hint. Every rule whose only evidence is a hidden or disabled button is wrong until you find the line on the server.
 4. **Look for what is missing.** Buttons on the page that no feature mentions. Fields that are required and not in the steps. Things a role cannot do.
 5. **Read it as the viewer.** Would a person who has never seen this app know what to press, and how to tell that it worked?
 

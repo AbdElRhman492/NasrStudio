@@ -10,8 +10,16 @@ import { writtenLines, type Narration } from './voice/narration';
 
 const vttTime = (ms: number) => new Date(Math.round(ms)).toISOString().slice(11, 23);
 
+/** The title and the ending are pictures of words, so they are not captions. When a voice reads them, the subtitles have to say so too. */
+const spokenCards = (t: Timeline): { from: number; duration: number; text: string }[] =>
+  t.scenes.flatMap((s) => {
+    const text = s.kind === 'question' ? [s.title, s.result].filter(Boolean).join('\n') : s.kind === 'outro' ? s.summary : undefined;
+    return text && t.narration.some((n) => n.sceneId === s.id) ? [{ from: s.from, duration: s.duration, text }] : [];
+  });
+
 export const captionFiles = (t: Timeline): { srt: string; vtt: string } => {
-  const captions: Caption[] = t.captions.map((c) => ({
+  const lines = [...t.captions, ...spokenCards(t)].sort((a, b) => a.from - b.from);
+  const captions: Caption[] = lines.map((c) => ({
     text: quoted(c.text), startMs: framesToMs(c.from), endMs: framesToMs(c.from + c.duration), timestampMs: null, confidence: null,
   }));
   const cues = captions.map((c) => `${vttTime(c.startMs)} --> ${vttTime(c.endMs)}\n${c.text}`);

@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 const root = await vi.hoisted(async () => (await import('./workspace')).workspace('capture'));
 const { put, remove } = await import('./workspace');
-const { capture, rehearse } = await import('../core/capture/capture');
+const { capture, lookAt, rehearse } = await import('../core/capture/capture');
 const { concatList, outputSize } = await import('../core/capture/recorder');
 const { pathMatches } = await import('../core/capture/steps');
 const { sameValue } = await import('../core/capture/page-tools');
@@ -48,8 +48,7 @@ const script = (change: (s: any) => void = () => undefined) => {
     proof: { expect: { name: 'Fern', price: '$18.50' }, afterReload: true },
   };
   change(s);
-  // The names in this test are written plainly, as a script would write them.
-  return ScenarioSchema.parse(JSON.parse(JSON.stringify(s).replaceAll('"[[New item]]"', '"New item"')));
+  return ScenarioSchema.parse(s);
 };
 const film = async (name: string, change?: (s: any) => void, project = 'p') => capture({ scenario: script(change), project: await loadProject(project), dir: join(root, 'takes', name) });
 
@@ -126,6 +125,16 @@ describe.concurrent('a rehearsal', () => {
   it('finds a button name in the words that is not on the page', async () => {
     await expect(run((s) => { s.steps[3].caption = 'Press [[Store it]]'; })).rejects.toThrow(/Store it/);
   }, 40_000);
+  it.each<[string, object]>([
+    ['a text that was there all along', { text: 'Prices are in dollars' }],
+    ['the end of a dialog that was never open', { dialogClosed: 'New itm' }],
+    ['the end of something that was never there', { gone: { role: 'option', name: 'Heron' } }],
+  ])('refuses to wait for %s', async (_, waitFor) => {
+    await expect(run((s) => { s.steps[3].waitFor = waitFor; })).rejects.toThrow(/Step save: .*already true before the step/);
+  }, 40_000);
+  it('can wait until something is gone', async () => {
+    expect((await run((s) => { s.steps[3].waitFor = { gone: { role: 'button', name: '[[Save]]' } }; })).pictures).toHaveLength(5);
+  }, 40_000);
   it('signs in first, with a password that only .env knows', async () => {
     process.env.T_USER = 'sam';
     process.env.T_PASSWORD = 'right';
@@ -135,6 +144,13 @@ describe.concurrent('a rehearsal', () => {
     await expect(run((s) => { s.startPath = '/away'; })).rejects.toThrow(/example\.com/);
   }, 60_000);
 });
+
+it('lists the names inside a dialog, after pressing what opens it', async () => {
+  const look = async (open?: string[]) => (await lookAt({ project: await loadProject('p'), path: '/', open, dir: join(root, 'pages') })).outline;
+  expect(await look()).not.toContain('Save');
+  expect(await look(['New item'])).toContain('button "Save"');
+  await expect(look(['New itm'])).rejects.toThrow(/New itm/);
+}, 40_000);
 
 it('compares values the way a person reads them', () => {
   expect([sameValue('1,250.00', '1250'), sameValue('', '0'), sameValue('SKU-1', 'SKU-2')]).toEqual([true, false, false]);

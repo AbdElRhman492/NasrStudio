@@ -7,11 +7,11 @@
 ## Do this
 
 1. Read the features of this episode in the study: their steps, and above all their rules.
-2. Open each page it touches with `pnpm studio look <path> -p <id>`, so you know the names that are really there.
+2. Open each page it touches with `pnpm studio look <path> -p <id>`, so you know the names that are really there. For a dialog, add `--open` with the button that opens it.
 3. Read `docs/scenario.md`. Start from `episodes/first-sale/scenario.json`, which uses everything a normal episode needs.
 4. Write the script:
    - **Steps** are actions on elements found by their role and name, the way a person finds them. There are no coordinates, and no waiting for a number of seconds.
-   - **Every step says what must be visible afterwards** in `waitFor`.
+   - **Every step says what must be visible afterwards** in `waitFor`. It has to be something that was not there before the step.
    - **Every name comes from the app:** `{{orders.new}}`, or `[[New order]]` without a dictionary.
    - **Values are made up and believable.** "Nadia Cole", not "Test 123". Never a real customer.
    - **`proof`** lists what must be readable on the page at the end. Set `afterReload` to true whenever the app saves something. This is what separates a film from a mock-up.
@@ -36,7 +36,8 @@
 
 - `full` for the first look at a page. `scene` for a form with several fields. `target` for one button. `result` for what appeared.
 - One or two zoom levels in a film. 1.35 to 1.5 is comfortable, and above 1.8 people lose their place.
-- `point` with a spotlight for a number worth noticing. Once or twice per film.
+- `point` with a spotlight for a number worth noticing. Once or twice per film. Point at the line that holds the number and its label, not at the number alone.
+- If the result is one row among others that look like it, `point` at that row in the last step.
 
 ## When a step fails
 

@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { ROOT, episodeDir, fileHash, inputsHash, outputFile, readEvents, readScenario, readTimeline, timelineFile, writeText, type Cut } from '../files';
+import { join } from 'node:path';
+import { ROOT, episodeDir, fileHash, inputsHash, outputFile, readEvents, readScenario, readTimeline, sheetFile, timelineFile, writeText, type Cut } from '../files';
 import type { Project } from '../project/load';
 import { readRenderReport } from '../render';
 import type { EventsDoc, Timeline } from '../schema';
@@ -49,13 +49,13 @@ export const qa = async (id: string, project: Project, cut: Cut): Promise<QaResu
     ...(cut === 'silent' ? [] : await listen(id, project, timeline, video, info)),
   ];
 
-  const sheet = join(dirname(video), `${id}-${cut}-sheet.jpg`);
+  const sheet = sheetFile(id, cut);
   await contactSheet({ video, shots: shotsOf(timeline), title: `${id}, ${cut}`, fps: FPS, out: sheet });
 
   const notes = ['Two lines at most and the right fonts are checked during the render itself. If a caption is too long or a font is missing, the render stops.'];
   if (events.source === 'synthetic') notes.push('These events were written by hand on a drawn screen. Passing here tests the look. It is no proof that the app did anything.');
   if (cut === 'voiced') notes.push('The computer measures how loud the voice is and where it falls. Whether it sounds right takes a person.');
   const report = join(episodeDir(id), `qa.${cut}.md`);
-  writeText(report, qaReport({ id, version: fileHash(video), checks, notes, at: new Date().toISOString().slice(0, 16).replace('T', ' ') }));
+  writeText(report, qaReport({ id, version: fileHash(video), checks, notes, at: `${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC` }));
   return { ok: checks.every((c) => c.ok), checks, report, sheet };
 };

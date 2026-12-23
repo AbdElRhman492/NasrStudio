@@ -2,11 +2,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { capture, lookAt, rehearse } from './capture/capture';
 import { doctor, setup } from './doctor';
-import { CUTS, HOME, ROOT, episodeDir, listDirs, readEvents, readScenario, scenarioFile, shown, type Cut } from './files';
+import { CUTS, HOME, ROOT, episodeDir, listDirs, outputFile, readEvents, readScenario, scenarioFile, sheetFile, shown, type Cut } from './files';
 import { BOARD, refreshBoard, updateBoard } from './flow/board';
 import { saveProgress } from './flow/progress';
 import { REDO, approve, redo, runEpisode, type Run } from './flow/run';
-import { STAGES, rehearsalHash, stepsHash, type EpisodeState } from './flow/stages';
+import { STAGES, rehearsalHash, releaseFile, stepsHash, type EpisodeState } from './flow/stages';
 import { onFreshData, studioWork, voiceOf } from './flow/work';
 import { pickLabels } from './labels';
 import { assertRoomToWork } from './preflight';
@@ -24,7 +24,7 @@ import { listVoices, readVoice, saveVoice } from './voice/voices';
 
 export type Flags = {
   silent: boolean; effects: boolean; voiced: boolean;
-  project?: string; voice?: string; spend?: string; by?: string; words?: string; redo?: string; repo?: string; url?: string; name?: string; language?: string; as?: string;
+  project?: string; voice?: string; spend?: string; by?: string; words?: string; redo?: string; repo?: string; url?: string; name?: string; language?: string; as?: string; open?: string[];
 };
 export type CliInput = { command: string | undefined; args: string[]; flags: Flags };
 
@@ -36,6 +36,7 @@ const HELP = `Start here
 Learn the app
   pnpm studio check                      open the app, sign in, and take a picture
   pnpm studio look <path> [--as <role>]  list every name on one page, and take a picture
+                                         --open "New order" presses that first, to see inside a dialog
   pnpm studio study                      check the study against the app's real code
   pnpm studio theme                      check the colors, and draw the look of the films
   pnpm studio plan                       check that every feature has an episode or a reason
@@ -52,7 +53,7 @@ One part at a time
   pnpm studio capture <episode>
   pnpm studio timeline <episode>
   pnpm studio render <episode> --silent | --effects | --voiced [--voice <name>] [--spend <credits>]
-  pnpm studio qa <episode> --silent | --effects | --voiced
+  pnpm studio qa <episode> [--silent | --effects | --voiced]
   pnpm studio preview <episode>          open Remotion Studio
 
 Voices
@@ -136,6 +137,8 @@ const showStale = async (project: Project): Promise<void> => {
   if (rows.some((r) => r.reasons.length > 0)) process.exitCode = 1;
 };
 
+const SAID = '--by "Their name" --words "What they said"';
+
 const showEpisode = (s: EpisodeState): void => {
   console.log(`\n${s.id}`);
   s.stages.forEach((x) => console.log(`${s.done[x] ? '✓' : x === s.next ? '→' : ' '} ${STAGES[x]}`));
@@ -143,9 +146,11 @@ const showEpisode = (s: EpisodeState): void => {
   if (s.next === 'scriptApproval') {
     s.script!.forEach((l) => console.log(`\n${l.scene}\n  on screen: ${l.shown}${l.said === undefined ? '' : `\n  said:      ${l.said}`}`));
     const price = s.paidVoice ? `The voice costs ${s.progress.cost!.credits} credits at most. ` : '';
-    console.log(`\n${price}A person reads this and says yes before anything is filmed.`);
+    const spend = s.paidVoice && s.progress.cost!.credits > 0 ? ` --spend ${s.progress.cost!.credits}` : '';
+    console.log(`\n${price}A person reads this and says yes before anything is filmed. Then:\n  pnpm studio approve ${s.id} script${spend} ${SAID}`);
   }
-  if (s.next === 'filmApproval') console.log(`\nThe film is ready to watch: ${shown(BOARD)}\nA person says yes before the finished file is made.`);
+  if (s.next === 'filmApproval') console.log(`\nWatch the film:    ${shown(outputFile(s.id, s.cut))}\nEvery moment:      ${shown(sheetFile(s.id, s.cut))}\nOn the status page: ${shown(BOARD)}\n\nA person says yes before the finished file is made. Then:\n  pnpm studio approve ${s.id} film ${SAID}`);
+  if (s.next === null) console.log(`\nFinished: ${shown(releaseFile(s.id))}, with its subtitles beside it\nEvery moment: ${shown(sheetFile(s.id, s.cut))}`);
 };
 
 const runVoice = async (id: string, project: Project, flags: Flags): Promise<NarrationRun> => {
@@ -215,7 +220,7 @@ export const runCli = async ({ command, args, flags }: CliInput): Promise<void> 
       return showCheck(await project(), flags);
     case 'look': {
       const p = await project();
-      const r = await lookAt({ project: p, path: need(args[0], 'The path of the page, like /orders'), as: flags.as, dir: join(ROOT, 'status/pages', p.id) });
+      const r = await lookAt({ project: p, path: need(args[0], 'The path of the page, like /orders'), as: flags.as, open: flags.open, dir: join(ROOT, 'status/pages', p.id) });
       return console.log(`${r.outline}\n\n${shown(r.picture)}`);
     }
     case 'theme':

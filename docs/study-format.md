@@ -25,28 +25,37 @@ These files are written by the agent and checked by the studio. You can read and
 
 ```json
 {
-  "id": "orders.create",
-  "name": "Take an order",
-  "does": "Records a sale and lowers the shelf by the same number.",
-  "path": "/orders",
-  "steps": [
-    {
-      "do": "Press {{orders.place}}",
-      "see": "The page of the new order opens",
-      "evidence": [{ "file": "public/pages/orders.js", "quote": "history.pushState(null, '', `/orders/${placed.number}`);" }]
-    }
+  "schemaVersion": 1,
+  "id": "orders",
+  "name": "Orders",
+  "purpose": "Who bought what, what it came to, and whether it is packed.",
+  "screens": [
+    { "path": "/orders", "title": "Orders", "evidence": [{ "file": "public/app.js", "quote": "{ path: /^\\/orders$/, nav: 'orders', draw: ordersPage }" }] }
   ],
-  "rules": [
+  "features": [
     {
-      "text": "You cannot sell more than there are on the shelf.",
-      "evidence": [{ "file": "server.mjs", "quote": "if (!(quantity > 0) || quantity > plant.quantity)" }]
+      "id": "orders.create",
+      "name": "Take an order",
+      "does": "Records a sale and lowers the shelf by the same number.",
+      "path": "/orders",
+      "steps": [
+        {
+          "do": "Press {{orders.place}}",
+          "see": "The page of the new order opens",
+          "evidence": [{ "file": "public/pages/orders.js", "quote": "history.pushState(null, '', `/orders/${placed.number}`);" }]
+        }
+      ],
+      "rules": [
+        {
+          "text": "You cannot sell more than there are on the shelf.",
+          "evidence": [{ "file": "server.mjs", "quote": "if (!(quantity > 0) || quantity > plant.quantity)" }]
+        }
+      ],
+      "questions": ["Can an older order be opened from the list?"]
     }
-  ],
-  "questions": ["Can an older order be opened from the list?"]
+  ]
 }
 ```
-
-This is one entry of `features`. Around it are `id`, `name` and `purpose` of the module, and its `screens`.
 
 - **`file`** is a path inside the app's folder.
 - **`quote`** is copied from that file, at least 8 characters. Spaces and line breaks do not have to match. Everything else does.

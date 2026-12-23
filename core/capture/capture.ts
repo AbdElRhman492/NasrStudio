@@ -6,7 +6,7 @@ import { pickLabels } from '../labels';
 import { loadLabels, revisionOf, type Project } from '../project/load';
 import { EventsSchema, namedStep, scenarioKeys, type Dictionary, type EventsDoc, type Scenario } from '../schema';
 import { goQuietly, openApp, type OpenApp } from './open';
-import { findTarget, firstLine } from './page-tools';
+import { exactlyOne, findTarget, firstLine } from './page-tools';
 import { outputSize, startRecording, type Recording } from './recorder';
 import { FILM, REHEARSAL, checkProof, listenToPointer, runSteps, type Pointer } from './steps';
 
@@ -117,13 +117,23 @@ export const rehearse = async (o: { scenario: Scenario; project: Project; dir: s
   }
 };
 
+/** Long enough for a dialog or a list to finish opening. */
+const OPENS_MS = 600;
+
 /** What is on one page: the names a script may use, and a picture. This is how button names are learned instead of guessed. */
-export const lookAt = async (o: { project: Project; path: string; as?: string; dir: string }): Promise<{ outline: string; picture: string; text: string }> => {
+export const lookAt = async (o: { project: Project; path: string; as?: string; /** Buttons to press first, in order, to see what they open. */ open?: string[]; dir: string }): Promise<{ outline: string; picture: string; text: string }> => {
   const app = await openApp({ project: o.project, as: o.as });
   try {
     await goQuietly(app, o.path);
+    for (const pressed of o.open ?? []) {
+      const roles = ['button', 'link', 'tab', 'combobox', 'menuitem'] as const;
+      const any = roles.slice(1).reduce((all, role) => all.or(app.page.getByRole(role, { name: pressed, exact: true })), app.page.getByRole('button', { name: pressed, exact: true }));
+      await (await exactlyOne(any, `something to press called "${pressed}"`)).click();
+      await app.page.waitForTimeout(OPENS_MS);
+      app.assertStillAllowed();
+    }
     mkdirSync(o.dir, { recursive: true });
-    const name = o.path.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'home';
+    const name = [o.path, ...(o.open ?? [])].join('-').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'home';
     const outline = await app.page.locator('body').ariaSnapshot();
     const [image, text] = [join(o.dir, `${name}.png`), join(o.dir, `${name}.txt`)];
     await app.page.screenshot({ path: image });

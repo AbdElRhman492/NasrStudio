@@ -21,14 +21,14 @@ This is the step the whole series stands on. A film can only be as right as the 
    - `do`: "Press {{orders.place}}"
    - `see`: what changes on the screen, which is how the viewer knows it worked
    - what happens when it goes wrong, if a beginner is likely to run into it, belongs in `rules`
-4. Write the **rules**: limits, required fields, who may do it, what cannot be undone, what else changes by itself. Look for these on the server as well, because a form often leaves some of them out.
+4. Write the **rules**: limits, required fields, who may do it, what cannot be undone, what else changes by itself. Look for these on the server as well, because a form often leaves some of them out. A hidden or disabled button proves nothing about the rule: quote the line on the server that refuses. If the server has no such line, it is not a rule, and it may be a mistake in the app worth reporting.
 5. Look at the real page and compare its names with what you read:
 
    ```bash
    pnpm studio look /orders -p <id>
    ```
 
-   It lists every name on the page and takes a picture. If the page and the code disagree, find out why before you write anything.
+   It lists every name on the page and takes a picture. Add `--open "New order"` to press a button first and see what is inside its dialog. If the page and the code disagree, find out why before you write anything.
 6. Save `projects/<id>/study/modules/<module>.json`. The format is in `docs/study-format.md`, and `projects/demo/study/modules/orders.json` is a finished example.
 7. Run the check, fix this module, then go on to the next.
 

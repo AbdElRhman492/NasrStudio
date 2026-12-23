@@ -34,7 +34,7 @@ One file, `episodes/<episode>/scenario.json`, is the whole script of one film. `
 | `{{orders.new}}` | The text the app has for this key today. If the app renames the button, the film follows |
 | `[[New order]]` | Exactly these words, for apps without a dictionary |
 
-Both are drawn as a button in captions, and both are looked for on the page while filming.
+In a caption, both are drawn as a button, and the film stops if the page never shows that name. In a `target` or a `waitFor` both work too, and there the plain words are enough: `"name": "New order"`.
 
 ## Steps
 
@@ -53,7 +53,7 @@ Both are drawn as a button in captions, and both are looked for on the page whil
 |---|---|---|
 | `click` | `target` | |
 | `fill` | `target`, `value` | Types into a field |
-| `select` | `target`, `option` | Works with a real `<select>` and with lists built from other elements |
+| `select` | `target`, `option` | For a real `<select>`. A list built from other elements takes [two clicks](#a-list-that-is-not-a-real-select) |
 | `press` | `target`, `key` | A key such as `Enter` |
 | `goto` | `path` | Opens a page directly. Pressing the link is nearly always better |
 | `point` | `target` | Nothing is pressed. The cursor points and the rest goes dim. `upTo` lights everything between two elements |
@@ -69,11 +69,34 @@ Both are drawn as a button in captions, and both are looked for on the page whil
 | `{ "testId": "order-total" }` | A `data-testid` |
 | `{ "css": ".total" }` | The last resort |
 
-`pnpm studio look /orders` lists every role and name on a page.
+`pnpm studio look /orders` lists every role and name on a page. A dialog has to be open to be seen: `pnpm studio look /orders --open "New order"` presses that button first.
 
 ### When a step is done
 
-`waitFor` says what has to be true before the next step. One of: `dialog`, `dialogClosed`, `text`, `target`, `path` (`/orders/*` allows any order), or `{ "fieldUpdated": true }` for `fill` and `select`.
+`waitFor` says what has to be true before the next step:
+
+| `waitFor` | |
+|---|---|
+| `{ "dialog": "New order" }` | This dialog is open |
+| `{ "dialogClosed": "New order" }` | It is closed again |
+| `{ "text": "Order 1042" }` | Exactly this text is on the page |
+| `{ "target": { "role": "row", "contains": "Fern" } }` | This element is on the page |
+| `{ "gone": { "role": "option", "name": "Fern" } }` | This element is no longer on the page |
+| `{ "path": "/orders/*" }` | The page has this address. `*` is any one part |
+| `{ "fieldUpdated": true }` | The field holds the value. For `fill` and `select` |
+
+It has to be something the step itself brings. If it is already true before the step, the studio stops, because it would prove nothing.
+
+### A list that is not a real select
+
+Many apps draw their own lists. Those take two clicks: one opens the list, one chooses.
+
+```json
+{ "id": "boat",  "action": "click", "caption": "Choose a boat",
+  "target": { "role": "combobox", "name": "Boat" }, "waitFor": { "target": { "role": "option", "name": "Heron" } } },
+{ "id": "heron", "action": "click", "joins": true,
+  "target": { "role": "option", "name": "Heron" },  "waitFor": { "gone": { "role": "option", "name": "Heron" } } }
+```
 
 ## Words
 
@@ -94,7 +117,7 @@ Filling in a form is one thought, not five. Give the first step the caption, and
 { "id": "price", "action": "fill",   "joins": true, "phrase": 3 }
 ```
 
-The sentence waits for the hand, so no field is named before the cursor gets there.
+With a voice, each part of the sentence waits for the hand, so no field is named before the cursor gets there. Without a voice the whole caption is on the screen from the start, and `phrase` changes nothing. Set it anyway if the film may get a voice later.
 
 ## The camera
 
@@ -105,7 +128,7 @@ The sentence waits for the hand, so no field is named before the cursor gets the
 | `scene` | One shot that holds every step of the scene |
 | `result` | What appeared after the step |
 
-`zoom` goes from 1 to 2. One or two levels per film, between 1.35 and 1.5, look calm. An open dialog is shown whole whenever that is possible.
+`zoom` goes from 1 to 2. One or two levels per film, between 1.35 and 1.5, look calm. An open dialog is shown whole whenever that is possible. A film starts with the whole page, and comes closer as the first step happens.
 
 `effects` takes `cursor`, `ripple`, `spotlight` and `callout`. `minHoldMs` keeps the picture a little longer after a step.
 

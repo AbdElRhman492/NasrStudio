@@ -53,6 +53,9 @@ export const readTimeline = (id: string, cut: Cut): Timeline => readJson(timelin
 export const captionsFile = (id: string, cut: Cut, ext: 'srt' | 'vtt') => join(episodeDir(id), `captions${cut === 'voiced' ? '.voiced' : ''}.${ext}`);
 export const outputFile = (id: string, cut: Cut) => join(episodeDir(id), 'exports', `${id}-${cut}.mp4`);
 
+/** One picture of every moment that matters in a film, on a single sheet. */
+export const sheetFile = (id: string, cut: Cut) => join(episodeDir(id), 'exports', `${id}-${cut}-sheet.jpg`);
+
 export const writeText = (file: string, text: string) => {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, text);

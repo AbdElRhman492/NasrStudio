@@ -45,6 +45,8 @@ export const prepareBundle = (name: string, project: Project, timeline: Timeline
   rmSync(outDir, { recursive: true, force: true });
   return bundle({
     entryPoint: entryFile(project), publicDir: stagePublic(name, project, timeline), symlinkPublicDir: true, outDir,
+    // The cache saves a few seconds per film, and grows by a hundred megabytes or more each time.
+    enableCaching: false,
     webpackOverride: (config) => ({ ...config, resolve: { ...config.resolve, modules: [join(HOME, 'node_modules'), 'node_modules'] } }),
   });
 };

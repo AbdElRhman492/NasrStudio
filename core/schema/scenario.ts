@@ -37,6 +37,8 @@ export const WaitForSchema = z.union([
   z.strictObject({ dialogClosed: Name }),
   z.strictObject({ text: Name }),
   z.strictObject({ target: TargetSchema }),
+  /** The opposite: this element is no longer on the page. For a list that closes once something is chosen. */
+  z.strictObject({ gone: TargetSchema }),
   /** `*` stands for one part of the path: `/orders/*`. */
   z.strictObject({ path: PathSchema }),
   /** For typing and choosing: the field now holds the value from this step. */
@@ -156,6 +158,7 @@ const namesInWait = (w: Step['waitFor']): string[] => {
   if ('dialog' in w) return [w.dialog];
   if ('dialogClosed' in w) return [w.dialogClosed];
   if ('text' in w) return [w.text];
+  if ('gone' in w) return namesInTarget(w.gone);
   return 'target' in w ? namesInTarget(w.target) : [];
 };
 
@@ -181,6 +184,7 @@ const namedWait = (w: Step['waitFor'], dict: Dictionary): Step['waitFor'] => {
   if ('dialog' in w) return { dialog: resolveName(w.dialog, dict) };
   if ('dialogClosed' in w) return { dialogClosed: resolveName(w.dialogClosed, dict) };
   if ('text' in w) return { text: resolveName(w.text, dict) };
+  if ('gone' in w) return { gone: namedTarget(w.gone, dict) };
   return 'target' in w ? { target: namedTarget(w.target, dict) } : w;
 };
 

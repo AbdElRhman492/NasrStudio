@@ -6,6 +6,7 @@ import { contains, selectMenuLayout, viewRect } from '../core/video/lib/geometry
 import { stillSpans } from '../core/video/lib/stillness';
 import { CAMERA_REST_MS, PRESS_MS, WAIT_SHOWN_MS, frameAtSourceMs, framesToMs, msToFrames, sourceMsAt } from '../core/video/lib/timing';
 import { tokensOf } from '../core/video/lib/words';
+import { captionFiles } from '../core/timeline-files';
 import { DIALOG, NAME, SAVE, TYPE, build, events, film, scenario } from './fixtures';
 
 const scene = (t: Timeline, id: string) => t.scenes.find((s) => s.id === id)!;
@@ -231,4 +232,12 @@ describe('the words', () => {
 
 it('is valid, whichever direction the language reads', () => {
   for (const dir of ['ltr', 'rtl'] as const) expect(() => TimelineSchema.parse(film({ dir }))).not.toThrow();
+});
+
+it('writes subtitles for everything a voice says, also over the title and the ending', () => {
+  const audioMs = { question: 3000, open: 1500, name: 1500, type: 1500, save: 1500, proof: 1500, outro: 2000 };
+  const [silent, voiced] = [captionFiles(film()).srt, captionFiles(film({ audioMs })).srt];
+  expect(silent).not.toContain('How do I add an item?');
+  expect(voiced).toMatch(/^1\n00:00:01,[\s\S]*How do I add an item\?\nOne new item\./);
+  expect(voiced).toContain('One form is all it takes.');
 });

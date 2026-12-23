@@ -1,11 +1,11 @@
-import type { Page } from 'playwright';
+import type { Locator, Page } from 'playwright';
 import {
   labelsIn, namedStep, namedTarget, resolveText, sceneGroups, type ActionEvent, type Dictionary, type Rect, type Scenario, type Step, type StudioEvent,
 } from '../schema';
 import { containsPoint, restPoint, union } from '../video/lib/geometry';
 import type { Proof, ProofResult } from './adapter';
 import {
-  areaOf, clipToPage, contentRectOf, dialogNamed, exactlyOne, findTarget, firstLine, labelRectOf, namesOnPage, occupiedRects, rectOf, sameValue, settledRect, type Found,
+  areaOf, clipToPage, contentRectOf, dialogNamed, exactlyOne, findTarget, firstLine, labelRectOf, namesOnPage, occupiedRects, rectOf, sameValue, settledRect, targetLocator, type Found,
 } from './page-tools';
 import { shows } from './proof';
 
@@ -128,7 +128,7 @@ const act = async (step: Step, el: Found | undefined, s: Stage): Promise<ActionE
       const options = await el.locator.evaluate((node) =>
         node instanceof HTMLSelectElement ? [...node.options].filter((o) => !o.hidden && !o.disabled).map((o) => o.label) : null,
       );
-      if (!options) throw new Error(`${el.name} is not a plain <select>. Use two click steps: open it, then press the option`);
+      if (!options) throw new Error(`${el.name} is not a plain <select>. Use two click steps: open it, then press the option. docs/scenario.md has an example`);
       const chosenIndex = options.indexOf(step.option);
       if (chosenIndex === -1) throw new Error(`"${step.option}" is not one of the options of ${el.name}. They are: ${options.join(', ')}`);
       const atMs = now();
@@ -147,6 +147,20 @@ export const pathMatches = (pattern: string, path: string): boolean => {
   return want.length === have.length && want.every((part, i) => (part === '*' ? have[i] !== '' : part === have[i]));
 };
 
+/** A result that is there before anybody presses proves nothing, and the film would run on without the app having done its part. */
+const alreadyTrue = async (page: Page, w: Step['waitFor']): Promise<boolean> => {
+  const seen = (l: Locator) => l.filter({ visible: true }).count();
+  if ('dialog' in w) return (await seen(dialogNamed(page, w.dialog))) > 0;
+  if ('dialogClosed' in w) return (await seen(dialogNamed(page, w.dialogClosed))) === 0;
+  if ('text' in w) return (await seen(page.getByText(w.text, { exact: true }))) > 0;
+  if ('gone' in w) return (await seen(targetLocator(page, w.gone).locator)) === 0;
+  if ('target' in w) {
+    const count = await seen(targetLocator(page, w.target).locator);
+    return 'row' in w.target && w.target.row ? count === w.target.row.of : count > 0;
+  }
+  return 'path' in w && pathMatches(w.path, new URL(page.url()).pathname);
+};
+
 /** Waits for something that can be seen, never for a fixed time. Returns where it is, when it is somewhere. */
 export const waitForResult = async (page: Page, w: Step['waitFor'], field?: { el: Found; wanted: string }): Promise<Rect | undefined> => {
   if ('shown' in w) return undefined;
@@ -157,6 +171,11 @@ export const waitForResult = async (page: Page, w: Step['waitFor'], field?: { el
   }
   if ('text' in w) return settledRect(await exactlyOne(page.getByText(w.text, { exact: true }), `the text "${w.text}"`, WAIT_MS));
   if ('target' in w) return settledRect((await findTarget(page, w.target, WAIT_MS)).locator);
+  if ('gone' in w) {
+    const { locator, name } = targetLocator(page, w.gone);
+    await locator.filter({ visible: true }).first().waitFor({ state: 'hidden', timeout: WAIT_MS }).catch(() => { throw new Error(`${name} is still on the page`); });
+    return undefined;
+  }
   if ('path' in w) {
     await page.waitForURL((url) => pathMatches(w.path, url.pathname), { timeout: WAIT_MS }).catch(() => { throw new Error(`The page is still ${new URL(page.url()).pathname}, not ${w.path}`); });
     return undefined;
@@ -215,6 +234,7 @@ export const runSteps = async (scenario: Scenario, s: Stage): Promise<StudioEven
       try {
         const el = 'target' in step ? await findTarget(page, step.target) : undefined;
         await names.look();
+        if (step.action !== 'goto' && (await alreadyTrue(page, step.waitFor))) throw new Error(`waitFor ${JSON.stringify(step.waitFor)} is already true before the step. Wait for something that only this step brings`);
         events.push(await act(step, el, s));
         const wanted = step.action === 'fill' ? step.value : step.action === 'select' ? step.option : undefined;
         const found = await waitForResult(page, step.waitFor, el && wanted !== undefined ? { el, wanted } : undefined);

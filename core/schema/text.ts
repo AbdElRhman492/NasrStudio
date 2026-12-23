@@ -22,7 +22,7 @@ const lookUp = (dict: Dictionary, key: string): string => {
 };
 
 /** For names the browser searches for: the plain words, without any marks. */
-export const resolveName = (text: string, dict: Dictionary): string => text.replace(KEY, (_, key: string) => lookUp(dict, key));
+export const resolveName = (text: string, dict: Dictionary): string => text.replace(KEY, (_, key: string) => lookUp(dict, key)).replace(LABEL, '$1');
 
 /** For captions and narration: every dictionary word comes back marked as a [[label]]. */
 export const resolveText = (text: string, dict: Dictionary): string =>
