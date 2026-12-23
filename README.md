@@ -22,7 +22,7 @@ You say yes twice per episode: to the script before anything is filmed, and to t
 
 ## Start
 
-You need Node 22.18 or newer, pnpm, ffmpeg, and a coding agent such as Claude Code, Codex, Cursor or Gemini CLI.
+It works on Windows, macOS and Linux. You need Node 22.18 or newer, pnpm and ffmpeg ([how to install them on each system](docs/getting-started.md#what-you-need)), and a coding agent such as Claude Code, Codex, Cursor or Gemini CLI.
 
 ```bash
 git clone https://github.com/AbdElRhman492/NasrStudio.git

@@ -6,7 +6,7 @@
 |---|---|
 | System | Windows 11, macOS 14, Ubuntu 22.04, Debian 12, or newer |
 | Node | 22.18 or newer |
-| pnpm | 11 or newer |
+| pnpm | 11 |
 | ffmpeg and ffprobe | 6 or newer |
 | Disk | About 2GB for packages and browsers, and at least 3GB free while recording |
 | Memory | 16GB is comfortable. With 8GB, write `STUDIO_RENDER_TABS=1` in `.env` |
@@ -27,7 +27,7 @@ winget install Gyan.FFmpeg
 Then, in a new window:
 
 ```powershell
-npm install -g pnpm
+npm install -g pnpm@11
 ```
 
 If PowerShell answers that running scripts is disabled, use the Command Prompt instead. It runs the same commands. WSL works too, and counts as Linux.
@@ -40,7 +40,7 @@ With [Homebrew](https://brew.sh):
 
 ```bash
 brew install node ffmpeg
-npm install -g pnpm
+npm install -g pnpm@11
 ```
 
 ### Linux
@@ -49,7 +49,7 @@ Take Node from [nodejs.org](https://nodejs.org/en/download), because the one in 
 
 ```bash
 sudo apt install ffmpeg
-npm install -g pnpm
+npm install -g pnpm@11
 ```
 
 The browsers also need some system libraries. After `pnpm install` in the next step, run this once. It asks for your password:
