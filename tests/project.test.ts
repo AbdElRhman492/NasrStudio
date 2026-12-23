@@ -67,7 +67,7 @@ describe('the look', () => {
   });
   it('is the studio\'s own until a project says something else', () => {
     const own = resolveTheme(ThemeFileSchema.parse({}), 'ltr');
-    expect([own.colors.accent, own.stage.light]).toEqual([IDENTITY.blue, true]);
+    expect([own.colors.accent, own.stage.light, own.signs]).toEqual([IDENTITY.blue, true, true]);
     expect(ThemeFileSchema.parse(JSON.parse(readFileSync(join(HOME, 'templates/project/theme.json'), 'utf8'))).accent).toBe(IDENTITY.blue);
   });
   it('never shows red or orange for a result that is right', () => {

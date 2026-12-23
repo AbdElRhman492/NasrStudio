@@ -11,6 +11,15 @@ export const useLook = (): ProjectLook => {
 };
 export const useTheme = (): Theme => useLook().theme;
 
+/**
+ * How the big words are set. Inter is heavy and tight, as in the studio's own headline. An Arabic word is never pulled together,
+ * because its letters are joined, and a font of the app's own keeps the weight every font has.
+ */
+export const headline = ({ fonts }: Theme, dir: 'ltr' | 'rtl'): React.CSSProperties => {
+  if (dir === 'rtl') return { fontWeight: 600 };
+  return fonts.main.startsWith('"Studio Inter"') ? { fontWeight: 740, letterSpacing: '-0.036em' } : { fontWeight: 600, letterSpacing: '-0.025em' };
+};
+
 const loadFonts = (files: FontFile[]) =>
   Promise.all(
     files.map(async ({ family, weight, file }) => {

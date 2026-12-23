@@ -8,7 +8,7 @@ The first public version.
 - Plan series and episodes that cover every feature
 - Scripts without coordinates, rehearsed on the running app
 - Recording in 4K, with a proof that the result was saved
-- Films in 1080p that follow the colors, font and logo of the app, left to right and right to left
+- Films in 1080p that follow the colors, font and logo of the app, left to right and right to left, and wear the studio's own white and blue until you choose
 - Silent films, films with sound effects, and films with speech from ElevenLabs, your own recordings or any program
 - Runs on Windows, macOS and Linux, and `pnpm studio doctor` says what is missing on each
 - Checks on the finished film, and a page that shows every episode

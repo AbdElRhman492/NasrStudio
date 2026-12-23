@@ -1,5 +1,7 @@
 # How it works
 
+<p align="center"><img src="media/machine.webp" width="640" alt="Code falls into a blue machine, and a strip of film with the screens of an app comes out"></p>
+
 An agent is good at reading code and writing. It is bad at knowing when it is wrong. So the work is divided: the agent writes files, and the studio checks every one of them against something real.
 
 ```text

@@ -14,14 +14,14 @@ const project = (id: string, language: string, theme: object = {}) => {
   put(join(root, `projects/${id}/project.json`), { schemaVersion: 1, id, name: 'Sample', repo: '.', url: 'http://localhost:3000', language });
   put(join(root, `projects/${id}/theme.json`), { accent: '#1F6F4A', ...theme });
 };
-/** Draws the middle of the first step, and returns the picture as a grid of 96 by 54 points, each with its red, green and blue. */
-const draw = async (id: string, change: (s: ReturnType<typeof sampleScenario>) => void = () => undefined): Promise<Buffer> => {
+/** Draws the middle of the first step, or of another scene, and returns the picture as a grid of 96 by 54 points, each with its red, green and blue. */
+const draw = async (id: string, change: (s: ReturnType<typeof sampleScenario>) => void = () => undefined, kind = 'step'): Promise<Buffer> => {
   const p = await loadProject(id);
   const scenario = sampleScenario(p.direction, id);
   change(scenario);
   const { timeline } = buildTimeline({ scenario: ScenarioSchema.parse(scenario), events: sampleEvents(p.direction), projectId: id, dir: p.direction, doneText: 'Done.', inputsHash: 'x' });
   const file = join(root, `${id}.png`);
-  const scene = timeline.scenes.find((s) => s.kind === 'step')!;
+  const scene = timeline.scenes.find((s) => s.kind === kind)!;
   await renderPictures({ name: id, project: p, timeline, shots: [{ frame: scene.from + Math.round(scene.duration / 2), file }] });
   return execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-vf', 'scale=96:54,format=rgb24', '-f', 'rawvideo', '-']);
 };
@@ -34,6 +34,7 @@ const yellow = (grid: Buffer, from: number, to: number) => {
 beforeAll(() => {
   project('left', 'en');
   project('right', 'ar');
+  project('plain', 'en', { signs: false });
   put(join(root, 'projects/broken/fonts/bad.woff2'), 'this is not a font');
   project('broken', 'en', { fonts: { main: '"Bad"', files: [{ family: 'Bad', file: 'fonts/bad.woff2' }] } });
 });
@@ -46,6 +47,15 @@ it('draws a film in both directions', async () => {
   const ends = (g: Buffer) => [yellow(g, 0.02, 0.14), yellow(g, 0.86, 0.98)] as const;
   expect(ends(left)[1]).toBeGreaterThan(ends(left)[0] + 20);
   expect(ends(right)[0]).toBeGreaterThan(ends(right)[1] + 20);
+});
+
+it('puts the small signs around the words of the opening, and never around a step', async () => {
+  const apart = async (kind: string) => {
+    const [signs, plain] = [await draw('left', undefined, kind), await draw('plain', undefined, kind)];
+    return Math.max(...signs.map((v, i) => Math.abs(v - plain[i]!)));
+  };
+  expect(await apart('question')).toBeGreaterThan(10);
+  expect(await apart('step')).toBe(0);
 });
 
 it('stops at a caption that does not fit, instead of cutting it', async () => {

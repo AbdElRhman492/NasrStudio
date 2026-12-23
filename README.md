@@ -1,7 +1,6 @@
-<p align="center"><img src="docs/media/logo.svg" width="88" alt=""></p>
-<h1 align="center">NasrStudio</h1>
-<p align="center">Turn the app you already built into a finished video course.<br>
-An AI agent studies your code. NasrStudio checks every claim, films the real screens and renders the episodes.</p>
+<h1 align="center"><img src="docs/media/social.png" width="860" alt="NasrStudio. Your app, as a video course"></h1>
+<p align="center">Point your coding agent at the app you already built.<br>
+NasrStudio checks every claim against the code, films the real screens and hands you finished episodes.</p>
 
 <p align="center"><img src="docs/media/demo.webp" width="860" alt="An episode made with NasrStudio: a plant is added to a shop and then sold, with captions, a moving camera and a cursor"></p>
 

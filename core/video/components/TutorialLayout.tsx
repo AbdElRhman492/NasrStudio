@@ -6,7 +6,7 @@ import { proofShownAt } from '../lib/effects';
 import { appear, vanish } from '../lib/motion';
 import { ENTER_BEFORE, poseAt } from '../lib/pose';
 import type { VideoParts } from '../project';
-import { useLook } from '../theme';
+import { useLook, useTheme } from '../theme';
 import { AnimatedCallout } from './AnimatedCallout';
 import { Background } from './Background';
 import { CameraZoom } from './CameraZoom';
@@ -16,6 +16,7 @@ import { Mark } from './Logo';
 import { Progress } from './Progress';
 import { ScreenSource } from './ScreenSource';
 import { SelectMenu } from './SelectMenu';
+import { Signs } from './Signs';
 import { SmartCursor } from './SmartCursor';
 import { Spotlight } from './Spotlight';
 import { Stage } from './Stage';
@@ -81,10 +82,12 @@ export const TutorialLayout: React.FC<{ timeline: Timeline; frame: number; parts
   const film = { ...timeline, segments };
   const shown = proofShownAt(timeline);
   const success = timeline.scenes.some((s) => s.kind === 'proof') ? appear(frame, shown + 4, 24) : 0;
+  const { signs } = useTheme();
   const Behind = parts.Background ?? Background;
   return (
     <>
       <Behind chapters={timeline.chapters} frame={frame} success={success} />
+      {signs && !parts.Background ? <Signs timeline={timeline} frame={frame} /> : null}
       {children}
       {frame >= segments[0]!.from ? (
         <Stage pose={poseAt(timeline, frame)} success={success}>

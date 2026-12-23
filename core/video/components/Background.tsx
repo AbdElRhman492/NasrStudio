@@ -1,10 +1,8 @@
 import React, { useMemo } from 'react';
 import { AbsoluteFill } from 'remotion';
-import { HEIGHT, WIDTH } from '../layout';
 import { glide } from '../lib/motion';
 import type { BackgroundProps } from '../project';
 import { useTheme } from '../theme';
-import { Corners } from './Corners';
 
 const GRAIN = 160;
 const GLOW_FRAMES = 75;
@@ -34,20 +32,15 @@ const glowAt = (chapters: BackgroundProps['chapters'], frame: number): { x: numb
   return { x: a[0] + (b[0] - a[0]) * p, y: a[1] + (b[1] - a[1]) * p };
 };
 
-/** The stage: white with a breath of the brand color, or a dark color of the app's own, a quiet light that moves with the chapters, and two big frames that drift slowly behind everything. */
+/** The stage: white with a breath of the brand color, or a dark color of the app's own. A quiet light moves over it with the chapters. */
 export const Background: React.FC<BackgroundProps> = ({ chapters, frame, success }) => {
   const { stage, colors } = useTheme();
   const grain = useMemo(() => grainTile(stage.light), [stage.light]);
   const glow = glowAt(chapters, frame);
-  const drift = Math.sin(frame / 260) * 40;
   return (
     <AbsoluteFill dir="ltr" style={{ background: `linear-gradient(180deg, ${stage.top}, ${stage.deep} 88%)`, overflow: 'hidden' }}>
       <AbsoluteFill style={{ background: `radial-gradient(1150px 820px at ${glow.x * 100}% ${glow.y * 100}%, color-mix(in srgb, ${stage.glow} 78%, transparent), transparent 100%)` }} />
       <AbsoluteFill style={{ opacity: success, background: `radial-gradient(1500px 420px at 50% 100%, color-mix(in srgb, ${colors.success} ${stage.light ? 15 : 48}%, transparent), transparent 100%)` }} />
-      <svg width={WIDTH} height={HEIGHT} style={{ position: 'absolute' }}>
-        <Corners rect={{ x: 1090 + drift, y: -120, w: 980, h: 700 }} arm={210} radius={60} width={3} color={stage.line} opacity={0.1} />
-        <Corners rect={{ x: -170 - drift, y: 520, w: 980, h: 700 }} arm={210} radius={60} width={3} color={stage.line} opacity={0.08} />
-      </svg>
       <AbsoluteFill style={{ backgroundImage: grain, backgroundSize: GRAIN }} />
     </AbsoluteFill>
   );

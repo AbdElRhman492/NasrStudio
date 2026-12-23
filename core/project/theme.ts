@@ -34,6 +34,8 @@ export const ThemeFileSchema = z.strictObject({
   /** Both logos stand on the stage, so use the versions for a white background, or the light ones when `stage` is dark. Without them the app's name is set in type. */
   logo: LogoSchema.optional(),
   mark: LogoSchema.optional(),
+  /** The small signs of the opening and the ending: stars, dots, and the dashed way from the question to the screen. They take the color of your frames. */
+  signs: z.boolean().default(true),
 });
 export type ThemeFile = z.infer<typeof ThemeFileSchema>;
 
@@ -90,7 +92,7 @@ export const resolveTheme = (t: ThemeFile, dir: 'ltr' | 'rtl'): Theme => {
         : { deep: field(Math.min(0.21, base.l * 0.62), 0.07), glow: field(Math.min(0.62, base.l + 0.25), 0.15), ink: '#FFFFFF', inkSoft: field(0.86, 0.05), line: '#FFFFFF' }),
       ...t.stageColors, top,
     },
-    radius: t.radius,
+    radius: t.radius, signs: t.signs,
     fonts: { main: main === latin ? main : `${main}, ${latin}`, latin, code: t.fonts.code ?? '"Studio Mono"', files: [...BUILT_IN, ...t.fonts.files] },
     ...(t.logo ? { logo: t.logo } : {}), ...(t.mark ? { mark: t.mark } : {}),
   };

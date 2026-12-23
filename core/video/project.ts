@@ -20,6 +20,8 @@ export type Theme = {
   fonts: { main: string; latin: string; code: string; files: FontFile[] };
   logo?: Logo;
   mark?: Logo;
+  /** The small stars, dots and the dashed way in the opening and the ending. */
+  signs: boolean;
 };
 
 /** The few words the film adds by itself. Translate them in `project.json`. */
