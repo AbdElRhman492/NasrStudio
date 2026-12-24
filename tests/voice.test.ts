@@ -164,7 +164,7 @@ describe('your own recordings', () => {
     expect(narration.lines.map((l) => l.sceneId)).toEqual(['question', 'open', 'name', 'type', 'save', 'proof', 'outro']);
     expect(narration.lines.find((l) => l.sceneId === 'open')!.text).toBe('Press New item');
     narration.lines.forEach((l) => expect(Math.abs(l.durationMs - 2130)).toBeLessThan(40));
-  }, 30_000);
+  });
   it('are named when one is missing', async () => {
     record();
     remove(join(episode, 'audio/import/type.wav'));

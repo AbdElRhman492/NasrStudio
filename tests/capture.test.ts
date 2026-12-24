@@ -14,6 +14,7 @@ const { holds } = await import('../core/capture/proof');
 const { loadProject } = await import('../core/project/load');
 const { ScenarioSchema, isAction } = await import('../core/schema');
 const { containsPoint } = await import('../core/video/lib/geometry');
+const { framesToMs } = await import('../core/video/lib/timing');
 type ActionEvent = import('../core/schema').ActionEvent;
 type CaptureResult = import('../core/capture/capture').CaptureResult;
 
@@ -27,7 +28,8 @@ dialog div{margin:0 0 18px}input,select{display:block;height:36px}#gap{height:22
 <div><button type="button">Cancel</button> <button type="button">Cancel</button></div><div id="gap"></div><button id="save" type="button">Save</button></dialog>
 <script>
 const $=(id)=>document.getElementById(id);const draw=()=>{$('list').innerHTML=JSON.parse(localStorage.items||'[]').map(x=>'<li>'+x+'</li>').join('')};draw();
-addEventListener('pointerdown',()=>{$('corner').style.background='#000'},{once:true});
+const first={};addEventListener('pointerdown',()=>{first.pressed=performance.now();$('corner').style.background='#000';requestAnimationFrame(()=>{first.drawing=performance.now()})},{once:true});
+if(location.search==='?timed')new PerformanceObserver((l)=>{const e=l.getEntries()[0];first.shown=e.startTime+e.duration;navigator.sendBeacon('/timed',JSON.stringify(first))}).observe({type:'first-input'});
 $('open').onclick=()=>$('d').show();
 $('save').onclick=()=>{if(!window.forget)localStorage.items=JSON.stringify([$('name').value+' $18.50 '+$('type').value]);$('d').close();window.forget?$('list').innerHTML='<li>Fern $18.50</li>':draw()};
 if(location.search==='?forget')window.forget=true;
@@ -36,6 +38,8 @@ const SIGN_IN = `<!doctype html><title>Sign in</title><label>Email<input id="e">
 <script>document.getElementById('b').onclick=()=>{if(document.getElementById('p').value==='right'){document.cookie='in=1; path=/';location='/'}else document.body.append('Wrong password')}</script>`;
 
 let server: Server;
+/** What the page and the browser say about the first press: when it arrived, when the page began to draw it, and when it was on the screen. */
+let first: { pressed: number; drawing: number; shown: number } | undefined;
 const script = (change: (s: any) => void = () => undefined) => {
   const s = {
     schemaVersion: 1, id: 'sample', project: 'p', title: 'T', startPath: '/', features: ['a.b'],
@@ -54,6 +58,7 @@ const film = async (name: string, change?: (s: any) => void, project = 'p') => c
 
 beforeAll(async () => {
   server = createServer((req, res) => {
+    if (req.url === '/timed') return void req.setEncoding('utf8').once('data', (body: string) => { first = JSON.parse(body); res.end(); });
     res.setHeader('content-type', 'text/html; charset=utf-8');
     if (req.url === '/away') return void res.writeHead(302, { location: 'https://example.com/' }).end();
     if (req.url === '/private' && !req.headers.cookie?.includes('in=1')) return void res.writeHead(302, { location: '/login' }).end();
@@ -77,7 +82,7 @@ afterAll(async () => {
 describe('a recording', () => {
   let done: CaptureResult;
   const actions = () => done.events.events.filter(isAction) as ActionEvent[];
-  beforeAll(async () => { done = await film('ok'); }, 40_000);
+  beforeAll(async () => { done = await film('ok', (s) => { s.startPath = '/?timed'; }); });
 
   it('knows where every press landed, as the page itself saw it', () => {
     expect(actions().map((a) => [a.stepId, a.type])).toEqual([['open', 'click'], ['name', 'fill'], ['type', 'select'], ['save', 'click']]);
@@ -85,11 +90,14 @@ describe('a recording', () => {
     expect(actions()[2]!.select).toEqual({ options: ['Frame', 'Lens'], chosenIndex: 1 });
     expect(actions()[3]!.rectBeforeScroll!.y).toBeGreaterThan(actions()[3]!.rect!.y);
   });
-  it('shows the press within three frames of its written time, in the size it promised', () => {
+  // A slow computer draws a press late, and the film has to show exactly that. So the page is the measure here, not a fixed time.
+  it('shows the press when the browser showed it, counted from its written time, in the size it promised', () => {
     const corner = execFileSync('ffmpeg', ['-v', 'error', '-i', done.recording.file, '-vf', 'crop=16:16:4:ih-20,scale=1:1,format=gray', '-f', 'rawvideo', '-'], { maxBuffer: 1e8 });
-    const first = corner.findIndex((v) => v < 128);
-    expect(first).toBeGreaterThan(0);
-    expect(Math.abs((first * 1000) / 30 - actions()[0]!.atMs)).toBeLessThanOrEqual(100);
+    const black = corner.findIndex((v) => v < 128);
+    expect(black).toBeGreaterThan(0);
+    const filmedAfter = framesToMs(black) - actions()[0]!.atMs;
+    expect(filmedAfter).toBeGreaterThan(first!.drawing - first!.pressed - framesToMs(1));
+    expect(filmedAfter).toBeLessThan(first!.shown - first!.pressed + framesToMs(1));
     expect(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', done.recording.file], { encoding: 'utf8' }).trim()).toBe('3840,2160');
   });
   it('ends with its proof, and leaves only the video behind', () => {
@@ -108,41 +116,41 @@ describe.concurrent('a recording stops', () => {
     expect(readFileSync(join(raw, 'screen.mp4'), 'utf8')).toBe('old');
     expect(existsSync(join(raw, 'failure.png'))).toBe(true);
     expect(existsSync(join(root, 'takes/twice/events.json'))).toBe(false);
-  }, 40_000);
+  });
   it('at a result that is not there', async () => {
     await expect(film('proof', (s) => { s.proof.expect.price = '$99.00'; })).rejects.toThrow(/\$99\.00|proof/i);
-  }, 40_000);
+  });
 });
 
 describe.concurrent('a rehearsal', () => {
   const run = async (change?: (s: any) => void, project = 'p') => rehearse({ scenario: script(change), project: await loadProject(project), dir: mkdtempSync(join(root, 'rehearsal-')) });
   it('leaves one picture for each scene', async () => {
     expect((await run()).pictures.map((f) => basename(f))).toEqual(['01-open.png', '02-name.png', '03-type.png', '04-save.png', '05-proof.png']);
-  }, 40_000);
+  });
   it('finds a result that was drawn but never saved', async () => {
     await expect(run((s) => { s.startPath = '/?forget'; s.proof.expect = { price: '$18.50' }; })).rejects.toThrow(/gone after reloading/);
-  }, 40_000);
+  });
   it('finds a button name in the words that is not on the page', async () => {
     await expect(run((s) => { s.steps[3].caption = 'Press [[Store it]]'; })).rejects.toThrow(/Store it/);
-  }, 40_000);
+  });
   it.each<[string, object]>([
     ['a text that was there all along', { text: 'Prices are in dollars' }],
     ['the end of a dialog that was never open', { dialogClosed: 'New itm' }],
     ['the end of something that was never there', { gone: { role: 'option', name: 'Heron' } }],
   ])('refuses to wait for %s', async (_, waitFor) => {
     await expect(run((s) => { s.steps[3].waitFor = waitFor; })).rejects.toThrow(/Step save: .*already true before the step/);
-  }, 40_000);
+  });
   it('can wait until something is gone', async () => {
     expect((await run((s) => { s.steps[3].waitFor = { gone: { role: 'button', name: '[[Save]]' } }; })).pictures).toHaveLength(5);
-  }, 40_000);
+  });
   it('signs in first, with a password that only .env knows', async () => {
     process.env.T_USER = 'sam';
     process.env.T_PASSWORD = 'right';
     expect((await run((s) => { s.startPath = '/private'; }, 'locked')).pictures).toHaveLength(5);
-  }, 40_000);
+  });
   it('never leaves the test host', async () => {
     await expect(run((s) => { s.startPath = '/away'; })).rejects.toThrow(/example\.com/);
-  }, 60_000);
+  });
 });
 
 it('lists the names inside a dialog, after pressing what opens it', async () => {
@@ -150,7 +158,7 @@ it('lists the names inside a dialog, after pressing what opens it', async () => 
   expect(await look()).not.toContain('Save');
   expect(await look(['New item'])).toContain('button "Save"');
   await expect(look(['New itm'])).rejects.toThrow(/New itm/);
-}, 40_000);
+});
 
 it('compares values the way a person reads them', () => {
   expect([sameValue('1,250.00', '1250'), sameValue('', '0'), sameValue('SKU-1', 'SKU-2')]).toEqual([true, false, false]);
