@@ -3,10 +3,12 @@ import { dirname, join } from 'node:path';
 import { openBrowser, renderMedia, renderStill, selectComposition } from '@remotion/renderer';
 import { prepareBundle } from './bundle';
 import { CACHE, assertReplaceable, fileHash, outputFile, remove, shown, timelineFile, writeJson, type Cut } from './files';
-import { assertRoomToWork, renderTabs } from './preflight';
+import { assertRoomToWork } from './preflight';
 import type { Project } from './project/load';
+import { likeness } from './qa/ffmpeg';
 import type { Timeline } from './schema';
 import { addSound, type SoundReport } from './sound/soundtrack';
+import { cardSettings, drawFilm, type Draw } from './speed';
 import { EPISODE_ID } from './video/ids';
 import { noSpeech, type NarrationRun } from './voice/narration';
 
@@ -39,16 +41,19 @@ export const renderVideo = async (o: { id: string; project: Project; timeline: T
   const picture = cut === 'silent' ? file : join(CACHE, `${id}-picture.mp4`);
   mkdirSync(dirname(file), { recursive: true });
 
-  let shownTenth = -1;
-  await renderMedia({
-    serveUrl, composition, inputProps, outputLocation: picture,
-    codec: 'h264', crf: CRF, pixelFormat: 'yuv420p', colorSpace: 'bt709', imageFormat: 'jpeg', jpegQuality: 95,
-    muted: true, concurrency: renderTabs(), overwrite: true,
-    onProgress: ({ progress }) => {
-      const tenth = Math.floor(progress * 10);
-      if (tenth > shownTenth) console.log(`render ${(shownTenth = tenth) * 10}%`);
-    },
-  });
+  const draw: Draw = async (way, out, frameRange, onTenth) => {
+    let last = -1;
+    await renderMedia({
+      serveUrl, composition, inputProps, outputLocation: out, ...(frameRange ? { frameRange } : {}),
+      codec: 'h264', crf: CRF, pixelFormat: 'yuv420p', colorSpace: 'bt709', imageFormat: 'jpeg', jpegQuality: 95,
+      muted: true, concurrency: way.tabs, overwrite: true, ...cardSettings(way),
+      onProgress: ({ progress }) => {
+        const tenth = Math.floor(progress * 10);
+        if (tenth > last) onTenth?.((last = tenth));
+      },
+    });
+  };
+  await drawFilm({ draw, out: picture, frames: composition.durationInFrames, likeness, onTenth: (tenth) => console.log(`render ${tenth * 10}%`) });
 
   let sound: SoundReport | undefined;
   if (cut !== 'silent') {

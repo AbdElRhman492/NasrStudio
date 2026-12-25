@@ -51,7 +51,7 @@ pnpm studio episode <episode>
 pnpm studio stale -p <id>
 ```
 
-Record and render one episode at a time. Both need a lot of memory.
+Record and render one episode at a time. Both need a lot of memory. The first render on a computer also measures how to draw films fastest there, so run nothing heavy beside it.
 
 ## If you change the engine
 

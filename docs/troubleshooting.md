@@ -42,7 +42,11 @@ Start with `pnpm studio doctor`. Error messages name the file or the step they a
 
 **No stop without a reason.** Nothing happens for too long. Usually two steps want to be one scene (`joins`), or `minHoldMs` is too high.
 
-**Rendering is slow, or the computer struggles.** Write `STUDIO_RENDER_TABS=1` in `.env`. It uses the least memory. Rendering a film of 45 seconds takes about a minute on a recent laptop.
+**Rendering is slow.** Run `pnpm studio doctor`. The line "Drawing films" says what draws them on this computer. The first film [measures that](how-it-works.md#speed), so it takes a little longer than the ones after it. If the computer was busy during that film, or you have a new graphics card or driver since, delete `.cache/speed.json` and the next film measures again. On an Apple M4, a film of 40 seconds is made in about 40 seconds.
+
+**The computer struggles, or runs out of memory.** Write `STUDIO_RENDER_TABS=1` in `.env`. It uses the least memory.
+
+**The film has wrong colors, black parts or torn pictures.** Update the driver of your graphics card. To draw with the processor only, write `STUDIO_GRAPHICS_CARD=off` in `.env`.
 
 **Only 2.1GB of disk space left.** Recordings and films are in `episodes/*/raw` and `episodes/*/exports`. Both can be made again.
 

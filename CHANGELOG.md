@@ -6,6 +6,8 @@
 - A new prompt, `06b-direct.md`, and `/studio-direct`: the direction of an episode is written before its script
 - `/studio` reads all the prompts before it starts
 - A change of the camera, the effects or the theme now asks for a new yes, because the pictures are different. Episodes that are already filmed stay finished until something in them changes
+- Films are drawn faster. The first film on each computer measures the processor and the graphics card, and every film after it uses the fastest way whose picture looks the same. If the card stops, the film is drawn without it. `STUDIO_GRAPHICS_CARD=off` in `.env` leaves the card alone
+- The sheet of pictures in the checks takes less time
 - The prompts and the guide say that an app needs a `reset` command before its first rehearsal, and what happens without one
 
 ## 0.1.0

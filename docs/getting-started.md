@@ -10,6 +10,7 @@
 | ffmpeg and ffprobe | 6 or newer |
 | Disk | About 2GB for packages and browsers, and at least 3GB free while recording |
 | Memory | 16GB is comfortable. With 8GB, write `STUDIO_RENDER_TABS=1` in `.env` |
+| Graphics card | Not needed. If there is one and it is faster than the processor, it draws the films |
 | A coding agent | Any that can read files and run commands |
 
 Every command below is the same on all three systems. Only these first installations differ. Open a new terminal when they are done.

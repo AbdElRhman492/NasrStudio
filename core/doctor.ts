@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { launchBrowser } from './browser';
 import { HOME } from './files';
 import { MIN_DISK_GB, MIN_FREE_MEMORY, freeDiskGb, freeMemoryPercent } from './preflight';
+import { describeWay, savedWay } from './speed';
 
 type Row = { name: string; ok: boolean; detail: string };
 
@@ -68,6 +69,7 @@ const recordingBrowser = async (): Promise<Row> => {
 export const doctorRows = async (): Promise<Row[]> => {
   const disk = freeDiskGb();
   const memory = freeMemoryPercent();
+  const way = savedWay();
   const [major, minor] = process.versions.node.split('.').map(Number) as [number, number];
   const nodeOk = major > 22 || (major === 22 && minor >= 18);
   const here = { platform: process.platform, arch: process.arch, glibc: glibcVersion() };
@@ -80,6 +82,7 @@ export const doctorRows = async (): Promise<Row[]> => {
     await recordingBrowser(),
     { name: '.env', ok: true, detail: existsSync(join(HOME, '.env')) ? 'found' : 'none. Only needed for sign-in or ElevenLabs. Copy .env.example' },
     { name: 'ElevenLabs', ok: true, detail: process.env.ELEVENLABS_API_KEY ? 'a key is set' : 'no key. Films without it: silent, effects, your own recordings, or a voice on this computer' },
+    { name: 'Drawing films', ok: true, detail: way ? describeWay(way) : 'measured with the first film on this computer' },
     { name: 'Disk', ok: disk >= MIN_DISK_GB, detail: `${disk.toFixed(1)}GB free` },
     { name: 'Memory', ok: memory === null || memory >= MIN_FREE_MEMORY, detail: memory === null ? 'not measured on this system' : `${memory}% free` },
   ];
