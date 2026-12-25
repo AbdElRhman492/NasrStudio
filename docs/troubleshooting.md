@@ -28,7 +28,7 @@ Start with `pnpm studio doctor`. Error messages name the file or the step they a
 
 **The element was not found.** Open `failure.png`, which is named in the message. Then run `pnpm studio look <path>` to see how the page really calls it. An element without a name is a problem for people with a screen reader too, so the best fix is in the app.
 
-**The `waitFor` is already true before the step.** It names something that was on the page all along, so it cannot show that the step worked. Wait for something new: a dialog, a new row, a changed total. If something should disappear, use `gone`. If the step should have brought it and it is there anyway, it is left over from a rehearsal or an earlier take, and the next answer is the one you need.
+**The `waitFor` is already true before the step.** It names something that was on the page all along, so it cannot show that the step worked. Wait for something new: a dialog, a new row, a changed total. If something should disappear, use `gone`. If only this step should have brought it, find out where it comes from. When it is left over from a rehearsal or an earlier take, the next answer is the one you need. When it is part of the test data, or an earlier step brought it, a `reset` changes nothing: wait for something else.
 
 **The rehearsal worked, and now the record already exists.** A rehearsal saves real records, like a recording does. Give the project a [`reset`](project-file.md) command, so each take starts with the same data.
 
