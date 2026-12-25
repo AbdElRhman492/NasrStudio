@@ -13,7 +13,7 @@ const link = (file: string) => withSlashes(relative(join(ROOT, 'status'), file))
 const nowText = ({ next, scriptProblem, progress }: EpisodeState): string => {
   if (next === null) return 'Finished';
   if (next === 'script') return `Script: ${scriptProblem}`;
-  if (next === 'scriptApproval') return 'Waiting for you to approve the script';
+  if (next === 'scriptApproval') return 'Waiting for you to approve the storyboard';
   if (next === 'filmApproval') return 'Waiting for you to watch it and approve';
   return progress.stopped?.stage === next ? `Stopped at: ${STAGES[next]}` : `Next: ${STAGES[next]}`;
 };
@@ -27,6 +27,7 @@ const entryOf = (s: EpisodeState, title: string): BoardEpisode => {
     script: s.script, credits: s.paidVoice && s.progress.cost?.script === s.scriptHash ? s.progress.cost?.credits : undefined,
     stopped: s.progress.stopped?.stage === s.next ? s.progress.stopped?.reason : undefined,
     film: film && existsSync(film) ? link(film) : undefined, seconds: s.progress.film?.seconds,
+    storyboard: s.done.storyboard && !s.done.film && s.progress.storyboard && existsSync(join(ROOT, s.progress.storyboard.sheet)) ? link(join(ROOT, s.progress.storyboard.sheet)) : undefined,
     pictures: s.done.rehearsal && !s.done.film ? (s.progress.rehearsal?.pictures ?? []).map((f) => join(ROOT, f)).filter(existsSync).map(link) : [],
   };
 };

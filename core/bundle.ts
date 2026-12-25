@@ -6,7 +6,7 @@ import type { Project } from './project/load';
 import { STUDIO_FONTS } from './project/theme';
 import type { Timeline } from './schema';
 
-/** A fresh folder with only what this film needs: fonts, logos, and one recording. Everything in it ends up inside the bundle. */
+/** A fresh folder with only what this film needs: fonts, logos, and one recording or the pictures of a rehearsal. Everything in it ends up inside the bundle. */
 export const stagePublic = (name: string, project: Project, timeline: Timeline): string => {
   const dir = join(CACHE, 'public', name);
   emptyDir(dir);
@@ -19,6 +19,13 @@ export const stagePublic = (name: string, project: Project, timeline: Timeline):
       linkSync(screen, join(dir, 'screen.mp4'));
     } catch {
       copyFileSync(screen, join(dir, 'screen.mp4'));
+    }
+  }
+  if (timeline.screen.kind === 'pictures') {
+    for (const { file } of timeline.screen.pictures) {
+      const picture = join(episodeDir(timeline.episodeId), file);
+      if (!existsSync(picture)) throw new Error(`A picture of the rehearsal is missing: ${picture}. Rehearse again with: pnpm studio rehearse ${timeline.episodeId}`);
+      cpSync(picture, join(dir, file));
     }
   }
   return dir;

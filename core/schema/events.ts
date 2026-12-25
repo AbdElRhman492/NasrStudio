@@ -4,6 +4,8 @@ import { IdSchema, RectSchema, ViewportSchema } from './common';
 export const ScreenSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('video'), file: z.string().min(1), durationMs: z.number().positive() }),
   z.strictObject({ kind: z.literal('placeholder'), id: IdSchema }),
+  /** What a rehearsal saw. Each picture stands until the next one. */
+  z.strictObject({ kind: z.literal('pictures'), pictures: z.array(z.strictObject({ file: z.string().min(1), atMs: z.number().min(0) })).min(1) }),
 ]);
 export type Screen = z.infer<typeof ScreenSchema>;
 
@@ -59,12 +61,15 @@ export type StudioEvent = z.infer<typeof EventSchema>;
 
 export const isAction = (e: StudioEvent): e is ActionEvent => e.type !== 'result' && e.type !== 'proof';
 
+/** Each kind of events has one kind of screen, so nothing can pass for a recording that is not one. */
+const SCREEN_OF = { capture: 'video', rehearsal: 'pictures', synthetic: 'placeholder' } as const satisfies Record<string, Screen['kind']>;
+
 export const EventsSchema = z
   .strictObject({
     schemaVersion: z.literal(1),
     episodeId: IdSchema,
-    /** `synthetic` events are written by hand to try the look. They prove nothing about the app. */
-    source: z.enum(['capture', 'synthetic']),
+    /** `rehearsal` comes from the real app, without a video. `synthetic` events are written by hand to try the look, and prove nothing about the app. */
+    source: z.enum(['capture', 'rehearsal', 'synthetic']),
     viewport: ViewportSchema,
     screen: ScreenSchema,
     capturedAt: z.iso.datetime(),
@@ -76,8 +81,10 @@ export const EventsSchema = z
   })
   .superRefine((doc, ctx) => {
     const fail = (i: number, message: string) => ctx.addIssue({ code: 'custom', path: ['events', i], message });
-    if ((doc.source === 'synthetic') !== (doc.screen.kind === 'placeholder')) {
-      ctx.addIssue({ code: 'custom', path: ['source'], message: 'Synthetic events need a placeholder screen, and a placeholder needs synthetic events' });
+    const needs = SCREEN_OF[doc.source];
+    if (doc.screen.kind !== needs) ctx.addIssue({ code: 'custom', path: ['source'], message: `Events from ${doc.source} belong to a screen of kind ${needs}, and this one is ${doc.screen.kind}` });
+    if (doc.screen.kind === 'pictures' && doc.screen.pictures.some((p, i, all) => i > 0 && p.atMs < all[i - 1]!.atMs)) {
+      ctx.addIssue({ code: 'custom', path: ['screen', 'pictures'], message: 'The pictures are not in the order they were taken' });
     }
     const { width, height } = doc.viewport;
     let last = 0;

@@ -26,7 +26,9 @@ To do the whole job, follow `prompts/00-run-everything.md`. For one part of it, 
 | `projects/<id>/study/` | What was learned from its code, with evidence |
 | `projects/<id>/plan.json` | Series and episodes |
 | `projects/<id>/voice/` | Voices, pronunciation, and speech that was already made |
-| `episodes/<id>/scenario.json` | One script. The only file of an episode you write |
+| `episodes/<id>/direction.md` | How the film moves and what it looks at. You write it before the script |
+| `episodes/<id>/scenario.json` | One script. With the direction, the only files of an episode you write |
+| `episodes/<id>/storyboard/` | The film as pictures, for a person to say yes to before anything is recorded |
 | `episodes/<id>/progress.json` | Which stages are finished, and who approved what |
 | `releases/` | Finished videos with subtitles |
 | `status/index.html` | Every episode on one page |
@@ -44,6 +46,7 @@ pnpm studio study -p <id>
 pnpm studio theme -p <id>
 pnpm studio plan -p <id>
 pnpm studio rehearse <episode>
+pnpm studio storyboard <episode>
 pnpm studio episode <episode>
 pnpm studio stale -p <id>
 ```

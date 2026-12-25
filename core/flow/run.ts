@@ -1,11 +1,13 @@
 import { fileHash, readScenario } from '../files';
 import type { Project } from '../project/load';
 import { readProgress, saveProgress, type Progress } from './progress';
-import { PERSON_STAGES, STAGES, filmInputsOf, readEpisode, rehearsalHash, stepsHash, type EpisodeState, type Stage } from './stages';
+import { PERSON_STAGES, STAGES, filmInputsOf, readEpisode, rehearsalHash, stepsHash, storyboardHash, type EpisodeState, type Stage } from './stages';
 
 /** The work itself. The tests replace it, so they never record, render, or spend anything. */
 export type Work = {
   rehearse: (id: string) => Promise<{ pictures: string[]; revision?: string }>;
+  /** Draws the pictures and returns the sheet. */
+  storyboard: (id: string) => Promise<string>;
   /** The most credits the missing sentences can cost. Read only. */
   cost: (id: string) => Promise<number>;
   record: (id: string) => Promise<void>;
@@ -24,6 +26,11 @@ const doStage = async (stage: Stage, { id, project, work, maxCredits }: Run, sta
   switch (stage) {
     case 'rehearsal':
       return { rehearsal: { script: rehearsalHash(readScenario(id)), ...(await work.rehearse(id)), at: now() } };
+    case 'storyboard': {
+      const sheet = await work.storyboard(id);
+      // Read after the work, because it may have needed a new rehearsal.
+      return { storyboard: { script: storyboardHash(readScenario(id), project), rehearsal: readProgress(id).rehearsal!.at, sheet, at: now() } };
+    }
     case 'recording':
       await work.record(id);
       return { recording: { steps: stepsHash(readScenario(id)), at: now() } };
@@ -86,6 +93,17 @@ export const runEpisode = async (run: Run): Promise<EpisodeState> => {
   }
 };
 
+/** The pictures by themselves, at any time. It never goes on to the recording, whatever the project says about approvals. */
+export const makeStoryboard = async (run: Run): Promise<string> => {
+  const { id, project, onChange } = run;
+  const state = await readEpisode(id, project);
+  if (state.scriptProblem) throw new Error(`The script is not ready: ${state.scriptProblem}`);
+  if (!state.done.rehearsal) saveProgress(id, await doStage('rehearsal', run, state));
+  const { storyboard } = saveProgress(id, await doStage('storyboard', run, state));
+  await onChange?.();
+  return storyboard!.sheet;
+};
+
 export type Approval = { by: string; words: string };
 
 /** Written after a person said yes, in their own words, and tied to the exact version they saw. */
@@ -98,7 +116,7 @@ export const approve = async (run: Run, what: 'script' | 'film', approval: Appro
   if (what === 'film') saveProgress(id, { filmApproval: { video: state.progress.film!.video, ...signed } });
   else {
     if (state.paidVoice && state.missing.length > 0 && maxCredits === undefined) throw new Error('This script needs paid speech. Write the limit that was agreed on: --spend <credits>');
-    saveProgress(id, { scriptApproval: { script: state.scriptHash!, maxCredits: maxCredits ?? 0, ...signed } });
+    saveProgress(id, { scriptApproval: { script: state.scriptHash!, storyboard: storyboardHash(readScenario(id), project), maxCredits: maxCredits ?? 0, ...signed } });
   }
   await run.onChange?.();
   return readEpisode(id, project);

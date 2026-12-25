@@ -97,7 +97,7 @@ Follow prompts/00-run-everything.md. My app is in ../my-app and runs at http://l
 
 In Claude Code, `/studio ../my-app http://localhost:3000` does the same.
 
-The agent studies your code, checks itself against it, matches the look of your app, and comes back with a plan. After your yes it makes the first film. From then on you decide what is next.
+The agent studies your code, checks itself against it, matches the look of your app, and comes back with a plan. After your yes it shows you the first episode as a storyboard, and films it once you like the pictures. From then on you decide what is next.
 
 ## 5. Follow along
 

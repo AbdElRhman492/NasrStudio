@@ -5,10 +5,10 @@
 An agent is good at reading code and writing. It is bad at knowing when it is wrong. So the work is divided: the agent writes files, and the studio checks every one of them against something real.
 
 ```text
-your code ──> study ──> plan ──> script ──> rehearsal ──> recording ──> film ──> checks ──> release
-              │         │        │           │             │                       │
-   quotes are looked    │        │     every step runs     the result has to     more than 20
-   up in your files     │        │     on the real app     be on the page        measurements
+your code ──> study ──> plan ──> script ──> rehearsal ──> storyboard ──> recording ──> film ──> checks ──> release
+              │         │        │           │              │              │                       │
+   quotes are looked    │        │     every step runs   a person says    the result has to     more than 20
+   up in your files     │        │     on the real app   yes to pictures  be on the page        measurements
                   every feature  names come from
                   has a place    your dictionary
 ```
@@ -22,6 +22,12 @@ A quote that exists can still be misunderstood, so the next prompt goes through 
 ## The script
 
 A script never contains coordinates, and never waits for a number of seconds. It says "press the button called New order, until the New order dialog is open". If there are two such buttons, or none, the studio stops and shows you the page.
+
+## The storyboard
+
+A rehearsal keeps a picture from before and after every step, with the place of each element. `pnpm studio storyboard <episode>` puts the film's own camera, captions, cursor and colors on those pictures and draws the main moments on one sheet, `episodes/<id>/storyboard/storyboard.jpg`. It uses the same code as the film, so the words, the colors and the framing are the ones of the film. The movement and the sound are missing, and a close-up can come a moment earlier or later once the steps run at the pace of a person.
+
+Nothing is recorded for it and no voice is bought.
 
 ## The recording
 
@@ -51,7 +57,7 @@ Sound is mixed after the picture, so changing it never means rendering again.
 - speech at -16 LUFS, and sound that is as long as the picture
 - that the film, the timeline, the script and the recording all belong together
 
-What it cannot measure is whether the film is any good. That is why a person sees the script before filming, and the film before it is released.
+What it cannot measure is whether the film is any good. That is why a person sees the storyboard before filming, and the film before it is released.
 
 ## The stages
 
@@ -59,10 +65,13 @@ What it cannot measure is whether the film is any good. That is why a person see
 
 | You change | It does again |
 |---|---|
-| The zoom, or how long a step stays | The film |
-| A caption | The rehearsal, your approval, and the film. In a voiced film also that one sentence |
-| What a step does | The rehearsal, the recording, and the film |
-| A color in the theme | The film |
+| How long a step stays | The film |
+| The zoom, or an effect | The storyboard, your approval, and the film |
+| A caption | The rehearsal, the storyboard, your approval, and the film. In a voiced film also that one sentence |
+| What a step does | The rehearsal, the storyboard, your approval, the recording, and the film |
+| A color in the theme | The storyboard, your approval, and the film |
+
+Episodes that were filmed before there were storyboards stay finished until something in them changes.
 
 If the computer goes to sleep half way, run the same command again.
 

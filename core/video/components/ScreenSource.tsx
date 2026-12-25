@@ -1,5 +1,5 @@
 import React from 'react';
-import { Freeze, Sequence, staticFile } from 'remotion';
+import { Freeze, Img, Sequence, staticFile } from 'remotion';
 import { Video } from '@remotion/media';
 import type { Timeline } from '../../schema';
 import { FPS, sourceMsAt } from '../lib/timing';
@@ -21,5 +21,16 @@ const VideoScreen: React.FC<{ timeline: Timeline }> = ({ timeline }) => {
   });
 };
 
-export const ScreenSource: React.FC<{ timeline: Timeline; frame: number }> = ({ timeline, frame }) =>
-  timeline.screen.kind === 'video' ? <VideoScreen timeline={timeline} /> : <SampleScreen timeline={timeline} srcMs={sourceMsAt(frame, timeline.segments)} />;
+/** The page as the rehearsal last saw it. Only a storyboard is drawn like this: between two pictures nothing moves. */
+const PictureScreen: React.FC<{ timeline: Timeline; pictures: { file: string; atMs: number }[]; srcMs: number }> = ({ timeline, pictures, srcMs }) => {
+  const { width, height } = timeline.viewport;
+  const { file } = pictures.findLast((p) => p.atMs <= srcMs) ?? pictures[0]!;
+  return <Img src={staticFile(file)} style={{ position: 'absolute', left: 0, top: 0, width, height }} />;
+};
+
+export const ScreenSource: React.FC<{ timeline: Timeline; frame: number }> = ({ timeline, frame }) => {
+  const { screen } = timeline;
+  if (screen.kind === 'video') return <VideoScreen timeline={timeline} />;
+  const srcMs = sourceMsAt(frame, timeline.segments);
+  return screen.kind === 'pictures' ? <PictureScreen timeline={timeline} pictures={screen.pictures} srcMs={srcMs} /> : <SampleScreen timeline={timeline} srcMs={srcMs} />;
+};

@@ -29,6 +29,8 @@ export type Stage = {
   proofs: Record<string, Proof>;
   /** Called when a scene has finished, for a rehearsal picture. */
   onScene?: (sceneId: string) => Promise<void>;
+  /** Called when the page stands ready for an action, when the answer is there, and at the proof. A storyboard is drawn on these pictures. */
+  onMoment?: (atMs: number) => Promise<void>;
 };
 
 const POINTER_BINDING = '__studioPointer';
@@ -84,6 +86,7 @@ const act = async (step: Step, el: Found | undefined, s: Stage): Promise<ActionE
   const around = await areaOf(el.locator);
   const area = around ? clipToPage(around, s.viewport) : undefined;
   const avoid = (await occupiedRects(el.locator)).flatMap((r) => clipToPage(r, s.viewport) ?? []);
+  await s.onMoment?.(now());
   const base = { stepId: step.id, ...place, ...(labelRect ? { labelRect } : {}), ...(area ? { area } : {}), avoid, label: el.name };
 
   const press = async () => {
@@ -239,7 +242,9 @@ export const runSteps = async (scenario: Scenario, s: Stage): Promise<StudioEven
         const wanted = step.action === 'fill' ? step.value : step.action === 'select' ? step.option : undefined;
         const found = await waitForResult(page, step.waitFor, el && wanted !== undefined ? { el, wanted } : undefined);
         const rect = found && clipToPage(found, s.viewport);
-        events.push({ type: 'result', stepId: step.id, atMs: now(), ...(rect ? { rect } : {}) });
+        const atMs = now();
+        events.push({ type: 'result', stepId: step.id, atMs, ...(rect ? { rect } : {}) });
+        await s.onMoment?.(atMs);
         s.checkHost();
         await names.look();
       } catch (err) {
@@ -259,7 +264,9 @@ export const runSteps = async (scenario: Scenario, s: Stage): Promise<StudioEven
   await names.look();
   names.check([scenario.proof.caption, scenario.title, scenario.result, scenario.summary], 'film');
   const clipped = rect && clipToPage(rect, s.viewport);
-  events.push({ type: 'proof', atMs: now(), passed, actual, ...(clipped ? { rect: clipped } : {}) });
+  const atMs = now();
+  events.push({ type: 'proof', atMs, passed, actual, ...(clipped ? { rect: clipped } : {}) });
+  await s.onMoment?.(atMs);
   await s.onScene?.('proof');
   await page.waitForTimeout(pace.tailMs);
   return events;

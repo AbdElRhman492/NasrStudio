@@ -5,7 +5,7 @@ import { doctor, setup } from './doctor';
 import { CUTS, HOME, ROOT, episodeDir, listDirs, outputFile, readEvents, readScenario, scenarioFile, sheetFile, shown, type Cut } from './files';
 import { BOARD, refreshBoard, updateBoard } from './flow/board';
 import { saveProgress } from './flow/progress';
-import { REDO, approve, redo, runEpisode, type Run } from './flow/run';
+import { REDO, approve, makeStoryboard, redo, runEpisode, type Run } from './flow/run';
 import { STAGES, rehearsalHash, releaseFile, stepsHash, type EpisodeState } from './flow/stages';
 import { onFreshData, studioWork, voiceOf } from './flow/work';
 import { pickLabels } from './labels';
@@ -52,6 +52,7 @@ Learn the app
 
 Make episodes
   pnpm studio rehearse <episode>         run every step for real, without filming
+  pnpm studio storyboard <episode>       draw the film as pictures, before anything is recorded
   pnpm studio episode <episode>          take an episode from where it stopped to the next yes
                                          --redo rehearsal, recording or film does that part again
   pnpm studio approve <episode> script|film --by "Name" --words "What they said" [--spend <credits>]
@@ -156,7 +157,7 @@ const showEpisode = (s: EpisodeState): void => {
     s.script!.forEach((l) => console.log(`\n${l.scene}\n  on screen: ${l.shown}${l.said === undefined ? '' : `\n  said:      ${l.said}`}`));
     const price = s.paidVoice ? `The voice costs ${s.progress.cost!.credits} credits at most. ` : '';
     const spend = s.paidVoice && s.progress.cost!.credits > 0 ? ` --spend ${s.progress.cost!.credits}` : '';
-    console.log(`\n${price}A person reads this and says yes before anything is filmed. Then:\n  pnpm studio approve ${s.id} script${spend} ${SAID}`);
+    console.log(`\n${s.progress.storyboard ? `The storyboard: ${s.progress.storyboard.sheet}\n\n` : ''}${price}A person looks at the storyboard, reads this, and says yes before anything is filmed. Then:\n  pnpm studio approve ${s.id} script${spend} ${SAID}`);
   }
   if (s.next === 'filmApproval') console.log(`\nWatch the film:    ${shown(outputFile(s.id, s.cut))}\nEvery moment:      ${shown(sheetFile(s.id, s.cut))}\nOn the status page: ${shown(BOARD)}\n\nA person says yes before the finished file is made. Then:\n  pnpm studio approve ${s.id} film ${SAID}`);
   if (s.next === null) console.log(`\nFinished: ${shown(releaseFile(s.id))}, with its subtitles beside it\nEvery moment: ${shown(sheetFile(s.id, s.cut))}`);
@@ -251,6 +252,11 @@ export const runCli = async ({ command, args, flags }: CliInput): Promise<void> 
       saveProgress(id, { rehearsal: { script: rehearsalHash(scenario), pictures: pictures.map(shown), ...(revision ? { revision } : {}), at: now() } });
       await refreshBoard();
       return console.log(`✓ Every step worked, and the result is on the page\n${pictures.map((f) => `  ${shown(f)}`).join('\n')}`);
+    }
+    case 'storyboard': {
+      const id = needEpisode(args[0]);
+      const p = await projectOfEpisode(id);
+      return console.log(`✓ Nothing was recorded or rendered. The film as pictures:\n  ${await makeStoryboard({ id, project: p, work: studioWork(p), onChange: refreshBoard })}`);
     }
     case 'episode':
     case 'approve':
