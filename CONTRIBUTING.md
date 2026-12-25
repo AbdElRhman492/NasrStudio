@@ -19,6 +19,10 @@ pnpm check
 - If you changed a file format, run `pnpm schemas` and update its page in `docs/`.
 - One change per pull request.
 
+## Have a strong graphics card?
+
+The way the studio [picks the fastest way to draw](docs/how-it-works.md#speed) was measured on an Apple M4. The computers that test it on GitHub have no graphics card to speak of. If you have a card from NVIDIA, AMD or Intel, make the example film and open an issue with your card, your system, and the line that starts with `Fastest here`. It is worth as much as code.
+
 ## How this code is written
 
 - **`core/` does not know any app.** Whatever belongs to one product goes in `projects/<id>/`.

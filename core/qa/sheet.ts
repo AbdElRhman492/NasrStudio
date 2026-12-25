@@ -9,6 +9,8 @@ export type Shot = { frame: number; label: string };
 
 const KIND = { intro: 'Intro', question: 'Question', step: 'Step', proof: 'Proof', outro: 'Ending' } as const;
 const THUMB_WIDTH = 760;
+/** Pictures taken out of the film at the same time. */
+const AT_ONCE = 4;
 
 /** Every moment where something could look wrong: each press, each open menu, and the middle and end of every scene. */
 export const shotsOf = (t: Timeline): Shot[] =>
@@ -53,11 +55,12 @@ export const pictureSheet = async (o: { pictures: Picture[]; title: string; out:
 export const contactSheet = async (o: { video: string; shots: Shot[]; title: string; fps: number; out: string }): Promise<void> => {
   const dir = join(CACHE, 'sheet');
   emptyDir(dir);
-  const pictures: Picture[] = [];
-  for (const [i, shot] of o.shots.entries()) {
-    const file = join(dir, `${i}.jpg`);
-    await extractFrame(o.video, shot.frame, o.fps, file, THUMB_WIDTH);
-    pictures.push({ file, label: `${shot.label} (${(shot.frame / o.fps).toFixed(1)}s, frame ${shot.frame})` });
-  }
+  const pictures = o.shots.map((shot, i): Picture & { frame: number } => ({
+    file: join(dir, `${i}.jpg`), frame: shot.frame, label: `${shot.label} (${(shot.frame / o.fps).toFixed(1)}s, frame ${shot.frame})`,
+  }));
+  const waiting = [...pictures];
+  await Promise.all(Array.from({ length: AT_ONCE }, async () => {
+    for (let next = waiting.shift(); next; next = waiting.shift()) await extractFrame(o.video, next.frame, o.fps, next.file, THUMB_WIDTH);
+  }));
   await pictureSheet({ pictures, title: `${o.title}: ${pictures.length} moments`, out: o.out });
 };

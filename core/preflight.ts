@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, statfsSync } from 'node:fs';
-import { cpus, freemem, totalmem } from 'node:os';
+import { freemem, totalmem } from 'node:os';
 import { ROOT } from './files';
 
 export const MIN_DISK_GB = 3;
@@ -37,10 +37,4 @@ export const assertRoomToWork = () => {
   if (disk < MIN_DISK_GB) throw new Error(`Only ${disk.toFixed(1)}GB of disk space left. A recording needs at least ${MIN_DISK_GB}GB`);
   const memory = freeMemoryPercent();
   if (memory !== null && memory < MIN_FREE_MEMORY) throw new Error(`Only ${memory}% of memory is free. Close something heavy, then try again`);
-};
-
-/** Browser tabs that draw frames at the same time. Each one decodes a 4K recording, so more is not always faster. */
-export const renderTabs = (): number => {
-  const asked = Number(process.env.STUDIO_RENDER_TABS);
-  return Number.isInteger(asked) && asked > 0 ? asked : Math.max(1, Math.min(3, Math.floor(cpus().length / 4)));
 };

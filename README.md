@@ -88,6 +88,7 @@ The films speak the language of your app. Right-to-left is not an afterthought: 
 - It films **web apps** in Chromium. It does not film phone apps or desktop programs, and pages are filmed at desktop width.
 - It finds elements the way a screen reader does, by role and name. Apps with nameless buttons need a few fixes first, and those fixes help real people too.
 - It works on your computer or a test server with made-up data. It [refuses live systems](docs/safety.md).
+- It draws films with your graphics card when that is faster than your processor. The first film on a computer [finds that out](docs/how-it-works.md#speed).
 - The checks catch a lot, and they do not replace your eyes and ears. Watch a film before you publish it.
 - It runs on [Windows 11, macOS and Linux](docs/getting-started.md#what-you-need). It was developed on macOS, and every change is tested on all three.
 - This is version 0.1. File formats may still change.

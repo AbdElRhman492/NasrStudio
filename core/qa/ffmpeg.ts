@@ -72,5 +72,13 @@ export const detect = async (file: string, duration: number): Promise<{ black: S
   return { black: parseBlack(stderr), freezes: parseFreezes(stderr, duration) };
 };
 
+/** How much two films of the same length look alike. 1 is the same picture. */
+export const likeness = async (a: string, b: string): Promise<number> => {
+  const { stderr } = await run('ffmpeg', ['-hide_banner', '-nostats', '-i', a, '-i', b, '-lavfi', '[0:v][1:v]ssim', '-f', 'null', '-'], { maxBuffer: MAX_LOG });
+  const all = /SSIM .*All:([\d.]+)/.exec(stderr)?.[1];
+  if (!all) throw new Error(`These two films cannot be compared: ${a} and ${b}`);
+  return Number(all);
+};
+
 export const extractFrame = (file: string, frame: number, fps: number, out: string, width: number) =>
   run('ffmpeg', ['-v', 'error', '-y', '-ss', String((frame + 0.25) / fps), '-i', file, '-frames:v', '1', '-vf', `scale=${width}:-2`, out]);

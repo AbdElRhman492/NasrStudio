@@ -45,6 +45,19 @@ The script and the recording become a timeline: when the camera moves, what is l
 
 Sound is mixed after the picture, so changing it never means rendering again.
 
+### Speed
+
+Which part of a computer draws a film fastest is different on each one. So the first film measures it. The studio draws three seconds from its middle:
+
+1. with the processor
+2. with the graphics card
+3. on Windows and Linux, with an NVIDIA card also writing the video file
+4. with one more browser tab at a time, for as long as that helps
+
+It keeps a change only if it is at least 5% faster and the picture looks the same. A card draws the edges of letters and shadows a little differently, and not exactly the same twice. Both are too small to see. The answer is saved in `.cache/speed.json`, and `pnpm studio doctor` shows it. If the card stops in the middle of a film, the studio draws that film again with the processor and stays with it.
+
+The recording is not faster with any of this. It runs at the pace of a person.
+
 ## The checks
 
 `pnpm studio qa <episode>` measures the finished file and draws a sheet of pictures. Among other things:
