@@ -1,5 +1,9 @@
 # Changelog
 
+## Not released yet
+
+- The prompts and the guide say that an app needs a `reset` command before its first rehearsal, and what happens without one
+
 ## 0.1.0
 
 The first public version.
