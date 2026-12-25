@@ -16,7 +16,7 @@
    - **Values are made up and believable.** "Nadia Cole", not "Test 123". Never a real customer.
    - **`proof`** lists what must be readable on the page at the end. Set `afterReload` to true whenever the app saves something. This is what separates a film from a mock-up.
    - **`features`** names the ids from the study. This is how the studio later knows which films a change in the code affects.
-5. Look at `reset` in `project.json`. The rehearsal presses the real buttons and saves real records, and without a `reset` the recording after it finds them and stops. If the app needs one and it is missing, go back to `prompts/01-connect.md`.
+5. Look at `reset` in `project.json`. The rehearsal presses the real buttons and saves real records, and without a `reset` they can stop the recording after it, or change what it shows. If the app needs one and it is missing, go back to `prompts/01-connect.md`.
 6. Run it for real, without filming:
 
    ```bash
