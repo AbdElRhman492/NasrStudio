@@ -12,7 +12,7 @@ import { readProgress, type Progress } from './progress';
 
 /** In order. The voice comes after the recording, so no money is spent on steps that were never proven on the screen. */
 export const STAGES = {
-  script: 'Script', rehearsal: 'Rehearsal', scriptApproval: 'Your approval of the script', recording: 'Recording', voice: 'Voice',
+  script: 'Script', rehearsal: 'Rehearsal', storyboard: 'Storyboard', scriptApproval: 'Your approval of the storyboard', recording: 'Recording', voice: 'Voice',
   film: 'Film', checks: 'Checks', filmApproval: 'Your approval of the film', release: 'Finished file',
 } as const;
 export type Stage = keyof typeof STAGES;
@@ -41,6 +41,10 @@ export type EpisodeState = {
 /** Everything a rehearsal can prove. Changing the camera does not need a new one. */
 export const rehearsalHash = (s: Scenario): string =>
   hashOf({ ...s, $schema: undefined, steps: s.steps.map(({ camera: _c, effects: _e, minHoldMs: _h, phrase: _p, ...rest }) => rest) });
+
+/** Everything that can be seen in the storyboard. How long a step stays, and which words it waits for, only shows once the film moves. */
+export const storyboardHash = (s: Scenario, p: Pick<Project, 'look' | 'direction'>): string =>
+  hashOf({ script: { ...s, $schema: undefined, steps: s.steps.map(({ minHoldMs: _h, phrase: _p, ...rest }) => rest) }, look: p.look, dir: p.direction });
 
 /** Only what changes the recording. New words or a new zoom do not need a new take. */
 export const stepsHash = (s: Scenario): string =>
@@ -119,9 +123,19 @@ export const readEpisode = async (id: string, p: Project): Promise<EpisodeState>
   };
   const video = outputFile(id, p.sound);
   const made = existsSync(video) ? fileHash(video) : null;
+  const pictures = storyboardHash(scenario, p);
+  /** The film was made from exactly this script, recording and look, so its pictures have nothing left to say. */
+  const filmed = recorded && progress.film?.inputs === filmInputs(id, p, words);
   mark('script', () => true);
   mark('rehearsal', () => progress.rehearsal?.script === rehearsalHash(scenario));
-  mark('scriptApproval', () => progress.scriptApproval?.script === words.scriptHash);
+  // The pictures are not kept in git, so on another computer they are drawn again before anybody is asked about them.
+  const drawn = progress.storyboard !== undefined && existsSync(join(ROOT, progress.storyboard.sheet));
+  mark('storyboard', () => filmed || (drawn && progress.storyboard?.script === pictures && progress.storyboard.rehearsal === progress.rehearsal?.at));
+  mark('scriptApproval', () => {
+    const yes = progress.scriptApproval;
+    // Films from before there were storyboards were approved by their words alone, and stay approved.
+    return yes?.script === words.scriptHash && (yes.storyboard === pictures || (filmed && yes.storyboard === undefined));
+  });
   mark('recording', () => recorded);
   mark('voice', () => words.missing.length === 0);
   mark('film', () => made !== null && progress.film?.video === made && progress.film.inputs === filmInputs(id, p, words));

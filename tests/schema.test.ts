@@ -58,6 +58,8 @@ describe('a recording', () => {
     ['a list without its options', (e) => { delete e.events[4].select; }],
     ['a choice that is not in the list', (e) => { e.events[4].select.chosenIndex = 2; }],
     ['made-up events over a real video', (e) => { e.source = 'synthetic'; }],
+    ['a rehearsal that says it is a recording', (e) => { e.screen = { kind: 'pictures', pictures: [{ file: 'rehearsal/moments/001.png', atMs: 0 }] }; }],
+    ['pictures in the wrong order', (e) => { e.source = 'rehearsal'; e.screen = { kind: 'pictures', pictures: [{ file: 'a.png', atMs: 900 }, { file: 'b.png', atMs: 100 }] }; }],
   ])('is refused with %s', (_, change) => expect(ok(change)).toBe(false));
 });
 

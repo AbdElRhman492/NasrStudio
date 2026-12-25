@@ -12,7 +12,7 @@ const { pathMatches } = await import('../core/capture/steps');
 const { sameValue } = await import('../core/capture/page-tools');
 const { holds } = await import('../core/capture/proof');
 const { loadProject } = await import('../core/project/load');
-const { ScenarioSchema, isAction } = await import('../core/schema');
+const { EventsSchema, ScenarioSchema, isAction } = await import('../core/schema');
 const { containsPoint } = await import('../core/video/lib/geometry');
 const { framesToMs } = await import('../core/video/lib/timing');
 type ActionEvent = import('../core/schema').ActionEvent;
@@ -126,6 +126,20 @@ describe.concurrent('a rehearsal', () => {
   const run = async (change?: (s: any) => void, project = 'p') => rehearse({ scenario: script(change), project: await loadProject(project), dir: mkdtempSync(join(root, 'rehearsal-')) });
   it('leaves one picture for each scene', async () => {
     expect((await run()).pictures.map((f) => basename(f))).toEqual(['01-open.png', '02-name.png', '03-type.png', '04-save.png', '05-proof.png']);
+  });
+  it('keeps a sharp picture from before and after every step, and where everything was', async () => {
+    const dir = mkdtempSync(join(root, 'moments-'));
+    await rehearse({ scenario: script(), project: await loadProject('p'), dir });
+    const doc = EventsSchema.parse(JSON.parse(readFileSync(join(dir, 'rehearsal/events.json'), 'utf8')));
+    const pictures = doc.screen.kind === 'pictures' ? doc.screen.pictures : [];
+    expect([doc.source, pictures.length]).toEqual(['rehearsal', 4 * 2 + 1]);
+    // The film shows the page from just before a press, so its picture has to be older than the press by at least a frame.
+    doc.events.filter(isAction).forEach((a, i) => {
+      expect(pictures[i * 2]!.atMs).toBeLessThan(a.atMs - framesToMs(1));
+      expect(pictures[i * 2 + 1]!.atMs).toBeGreaterThanOrEqual(a.endMs ?? a.atMs);
+    });
+    // The width of a PNG is written at byte 16.
+    pictures.forEach((p) => expect(readFileSync(join(dir, p.file)).readUInt32BE(16)).toBe(2 * doc.viewport.width));
   });
   it('finds a result that was drawn but never saved', async () => {
     await expect(run((s) => { s.startPath = '/?forget'; s.proof.expect = { price: '$18.50' }; })).rejects.toThrow(/gone after reloading/);

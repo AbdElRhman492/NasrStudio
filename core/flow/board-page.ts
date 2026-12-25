@@ -9,7 +9,7 @@ export type BoardEpisode = {
   stages: { name: string; state: 'done' | 'now' | 'later' }[];
   needsYou?: 'script' | 'film';
   script?: { scene: string; shown: string; said?: string }[];
-  credits?: number; stopped?: string; film?: string; seconds?: number; pictures: string[];
+  credits?: number; stopped?: string; film?: string; seconds?: number; storyboard?: string; pictures: string[];
 };
 export type BoardProject = {
   id: string; name: string; language: string; dir: 'ltr' | 'rtl';
@@ -32,7 +32,7 @@ const yours = (e: BoardEpisode) => {
   if (!e.needsYou) return '';
   const spend = e.needsYou === 'script' && e.credits ? ` --spend ${e.credits}` : '';
   const price = e.needsYou === 'script' && e.credits !== undefined ? ` The voice costs ${e.credits} credits at most.` : '';
-  const ask = e.needsYou === 'script' ? `Read the script.${price} If it is right, run this in your own words:` : 'Watch the film. If it is right, run this in your own words:';
+  const ask = e.needsYou === 'script' ? `Look at the storyboard and read the script.${price} If both are right, run this in your own words:` : 'Watch the film. If it is right, run this in your own words:';
   return `<div class="yours"><p>${ask}</p><code>pnpm studio approve ${esc(e.id)} ${e.needsYou}${spend} --by "Your name" --words "What you said"</code></div>`;
 };
 
@@ -42,6 +42,7 @@ const episode = (e: BoardEpisode, words: string) => `<article id="${esc(e.id)}"$
   ${e.stopped ? `<pre class="stopped">${esc(e.stopped)}</pre>` : ''}
   ${yours(e)}
   ${e.film ? `<video controls preload="metadata" src="${esc(e.film)}"></video><p class="file">${esc(e.film.split('/').at(-1)!)}${e.seconds ? `, ${Math.round(e.seconds)} seconds` : ''}</p>` : ''}
+  ${e.storyboard ? `<details${e.needsYou === 'script' ? ' open' : ''}><summary>Storyboard</summary><a href="${esc(e.storyboard)}"><img class="sheet" alt="The film as pictures" src="${esc(e.storyboard)}"></a></details>` : ''}
   ${e.pictures.length > 0 ? `<details><summary>Rehearsal pictures</summary><div class="pictures">${e.pictures.map((p) => `<img loading="lazy" alt="" src="${esc(p)}">`).join('')}</div></details>` : ''}
   ${script(e, words)}
 </article>`;
@@ -86,6 +87,7 @@ video{display:block;width:100%;margin-top:18px;border-radius:12px;background:var
 details{margin-top:16px}summary{cursor:pointer;font-weight:600}
 dl{margin:10px 0 0}.line{display:grid;grid-template-columns:150px 1fr;gap:18px;padding:9px 0;border-top:1px solid var(--line)}dt{color:var(--soft);font-size:14px;padding-top:2px;overflow-wrap:anywhere}dd{margin:0}dd small{display:block;color:var(--soft);font-size:15px}
 .pictures{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}.pictures img{width:100%;border-radius:8px;border:1px solid var(--line)}
+.sheet{display:block;width:100%;margin-top:12px;border-radius:8px;border:1px solid var(--line)}
 @media(max-width:640px){.studio{padding:20px 18px 0}section{padding:28px 18px 48px}h1{font-size:34px}.stages li span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.line{grid-template-columns:1fr;gap:2px}}`;
 
 /** One plain file. It opens from the disk, without a server and without the internet. */

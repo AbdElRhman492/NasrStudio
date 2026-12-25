@@ -13,11 +13,12 @@ You download the studio next to your project, point your coding agent at it, and
 1. **It studies your app from the code.** Every module, every feature, every step and rule. Each claim carries a quote from your files, and the studio looks the quote up. What cannot be proven becomes a question for you.
 2. **It takes on your look.** Your colors, your font, your corners, your logo. Until you choose them, films wear the studio's own white and blue.
 3. **It plans the series.** One question per episode, in the order people need them, with no feature forgotten.
-4. **It writes each script and tries it on the running app.** If a button is not there, you find out now and not in the film.
-5. **It films and renders.** 4K recording, a calm camera, a cursor that moves like a hand, captions, subtitles, and a check that the result was really saved.
-6. **It tells you when a film is out of date.** Rename a button or change the code behind a step, and the studio names the episodes that need a new take.
+4. **It directs each episode, writes its script and tries it on the running app.** If a button is not there, you find out now and not in the film.
+5. **It shows you a storyboard.** The film as pictures, with your real screens, the zoom, the words and the colors. If you do not like it, nothing was recorded yet.
+6. **It films and renders.** 4K recording, a calm camera, a cursor that moves like a hand, captions, subtitles, and a check that the result was really saved.
+7. **It tells you when a film is out of date.** Rename a button or change the code behind a step, and the studio names the episodes that need a new take.
 
-You say yes twice per episode: to the script before anything is filmed, and to the film before it is finished.
+You say yes twice per episode: to the storyboard before anything is filmed, and to the film before it is finished.
 
 ## Start
 
@@ -56,7 +57,8 @@ One prompt runs everything. If you want to go step by step, this is the order:
 | 4 | [Verify the study](prompts/04-verify.md) | A second look that tries to prove it wrong |
 | 5 | [Match the look](prompts/05-theme.md) | Your theme on every film |
 | 6 | [Plan the episodes](prompts/06-plan.md) | Series, order, and what to leave out |
-| 7 | [Write the scripts](prompts/07-scripts.md) | One per episode, rehearsed on the real app |
+| 6b | [Direct the episode](prompts/06b-direct.md) | How the film moves, before its script |
+| 7 | [Write the scripts](prompts/07-scripts.md) | One per episode, rehearsed on the real app and drawn as a storyboard |
 | 8 | [Make the films](prompts/08-film.md) | Record, render, check |
 | 9 | [Add a voice](prompts/09-voice.md) | Optional |
 | 10 | [Review a film](prompts/10-review.md) | Look at it as a viewer |

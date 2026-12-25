@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from 'playwright';
-import { assertReplaceable, remove, replaceFile, shown, writeJson, writeText } from '../files';
+import { assertReplaceable, emptyDir, remove, replaceFile, shown, writeJson, writeText } from '../files';
 import { pickLabels } from '../labels';
 import { loadLabels, revisionOf, type Project } from '../project/load';
 import { EventsSchema, namedStep, scenarioKeys, type Dictionary, type EventsDoc, type Scenario } from '../schema';
@@ -12,14 +12,16 @@ import { FILM, REHEARSAL, checkProof, listenToPointer, runSteps, type Pointer } 
 
 const SETTLE_MS = 500;
 const OPEN_MS = 45_000;
+/** A storyboard zooms in on these pictures, and at their normal size the words would turn soft. */
+const MOMENT_SCALE = 2;
 
 export type CaptureResult = { events: EventsDoc; recording: Recording };
 export type Rehearsal = { pictures: string[]; labels: Dictionary; revision?: string };
 
-const picture = (page: Page, file: string) => page.screenshot({ path: file }).then(() => true, () => false);
+const picture = (page: Page, file: string) => page.screenshot({ path: file, scale: 'css' }).then(() => true, () => false);
 
 /** Everything a take has in common with a rehearsal, up to the moment the first step can begin. */
-const enter = async (o: { scenario: Scenario; project: Project; dir: string; args?: string[] }) => {
+const enter = async (o: { scenario: Scenario; project: Project; dir: string; args?: string[]; sharpness?: number }) => {
   const { scenario, project, dir } = o;
   const closed = project.adapter.closed?.();
   if (closed) throw new Error(`Filming is closed for this project: ${closed}`);
@@ -28,7 +30,7 @@ const enter = async (o: { scenario: Scenario; project: Project; dir: string; arg
   remove(failure);
   const labels = pickLabels(await loadLabels(project), scenarioKeys(scenario), scenario.values);
   let pointer: Pointer | undefined;
-  const app = await openApp({ project, viewport: scenario.viewport, as: scenario.as, browserArgs: o.args, beforePages: async (page) => { pointer = await listenToPointer(page); } });
+  const app = await openApp({ project, viewport: scenario.viewport, as: scenario.as, browserArgs: o.args, sharpness: o.sharpness, beforePages: async (page) => { pointer = await listenToPointer(page); } });
   const explain = async (err: unknown): Promise<Error> => {
     const saved = await picture(app.page, failure);
     return new Error(`${err instanceof Error ? err.message : String(err)}${saved ? `\nWhat the screen looked like: ${shown(failure)}` : ''}`);
@@ -94,23 +96,42 @@ export const capture = async (o: { scenario: Scenario; project: Project; dir: st
   }
 };
 
-/** Runs every step for real, quickly and without filming, and keeps one picture of each scene. */
+/**
+ * Runs every step for real, quickly and without filming. It keeps one picture of each scene to look at, and in `rehearsal/events.json`
+ * the same facts a recording would have, over pictures instead of a video. The storyboard is drawn from those.
+ */
 export const rehearse = async (o: { scenario: Scenario; project: Project; dir: string }): Promise<Rehearsal> => {
   const { scenario, project } = o;
   const dir = join(o.dir, 'rehearsal');
-  const { app, labels, pointer, explain } = await enter({ scenario, project, dir });
+  const moments = join(dir, 'moments');
+  const facts = join(dir, 'events.json');
+  // Pictures and facts belong together, so nothing of an older rehearsal stays when this one stops half way.
+  remove(facts);
+  emptyDir(moments);
+  const { app, labels, pointer, explain } = await enter({ scenario, project, dir, sharpness: MOMENT_SCALE });
   const pictures: string[] = [];
+  const screens: { file: string; atMs: number }[] = [];
   const started = Date.now();
   try {
-    await runSteps(scenario, {
+    const events = await runSteps(scenario, {
       page: app.page, viewport: scenario.viewport, labels, pace: REHEARSAL, pointer, toVideoMs: (ms) => ms - started, checkHost: app.assertStillAllowed, proofs: project.adapter.proofs ?? {},
       onScene: async (id) => {
         const file = join(dir, `${String(pictures.length + 1).padStart(2, '0')}-${id}.png`);
         if (await picture(app.page, file)) pictures.push(file);
       },
+      onMoment: async (atMs) => {
+        const name = `${String(screens.length + 1).padStart(3, '0')}.png`;
+        // A dialog that is still fading in would look broken in a picture, so animations are shown at their end.
+        await app.page.screenshot({ path: join(moments, name), animations: 'disabled' });
+        screens.push({ file: `rehearsal/moments/${name}`, atMs });
+      },
     });
     await checkSaved(app, scenario, project, labels);
     const revision = await revisionOf(project);
+    writeJson(facts, EventsSchema.parse({
+      schemaVersion: 1, episodeId: scenario.id, source: 'rehearsal', viewport: scenario.viewport, screen: { kind: 'pictures', pictures: screens },
+      capturedAt: new Date().toISOString(), ...(revision ? { revision } : {}), labels, events,
+    }));
     return { pictures, labels, ...(revision ? { revision } : {}) };
   } catch (err) {
     throw await explain(err);

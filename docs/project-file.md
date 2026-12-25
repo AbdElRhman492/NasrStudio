@@ -49,7 +49,7 @@
 | `reset` | A command that puts the test data back. It runs before and after every take. `"in": "project"` runs it in the project folder and not in the app |
 | `sound` | `silent`, `effects` or `voiced`. See [Voices](voice.md) |
 | `voice` | For `voiced`: a file name in `voice/`, or `import` |
-| `approvals` | `true` stops for a person before filming and before the release. `false` runs straight through. A paid voice always needs a limit |
+| `approvals` | `true` stops for a person at the storyboard, before filming, and at the film, before the release. `false` draws the storyboard and runs straight through. A paid voice always needs a limit |
 | `strings` | The four texts the film adds by itself: `next`, `done`, `step`, `draft`. Translate them for other languages. `projects/demo-ar` shows how |
 | `study.routes` | Patterns for files that each stand for one page. Every match has to be covered by the study |
 

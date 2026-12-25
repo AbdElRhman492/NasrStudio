@@ -29,13 +29,13 @@ const escape = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};
 export type Picture = { file: string; label: string };
 
 /** All the pictures on one page, so a person or an agent can look at the whole film at once. */
-export const pictureSheet = async (o: { pictures: Picture[]; title: string; out: string; columns?: number }): Promise<void> => {
+export const pictureSheet = async (o: { pictures: Picture[]; title: string; out: string; columns?: number; /** The way the pictures are read. */ dir?: 'ltr' | 'rtl' }): Promise<void> => {
   const columns = Math.min(o.columns ?? 3, o.pictures.length);
   const cells = o.pictures.map(({ file, label }) => {
     const type = file.endsWith('.png') ? 'png' : 'jpeg';
-    return `<figure><img src="data:image/${type};base64,${readFileSync(file, 'base64')}"><figcaption>${escape(label)}</figcaption></figure>`;
+    return `<figure><img src="data:image/${type};base64,${readFileSync(file, 'base64')}"><figcaption><bdi>${escape(label)}</bdi></figcaption></figure>`;
   });
-  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><style>
+  const html = `<!doctype html><html lang="en" dir="${o.dir ?? 'ltr'}"><meta charset="utf-8"><style>
     body{margin:24px;font:18px system-ui;background:#fff;color:#111}h1{font-size:26px;margin:0 0 16px}
     main{display:grid;grid-template-columns:repeat(${columns},${THUMB_WIDTH}px);gap:18px}figure{margin:0}
     img{width:100%;display:block;border:1px solid #bbb}figcaption{padding:6px 2px}</style>

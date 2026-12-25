@@ -1,12 +1,12 @@
 # 7. Write a script
 
-**Goal:** `episodes/<episode>/scenario.json`, proven by running every step on the real app.
+**Goal:** `episodes/<episode>/scenario.json`, proven by running every step on the real app, and a storyboard that shows how it will look.
 
-**Before this:** the person agreed to the plan. Write one script at a time.
+**Before this:** `episodes/<episode>/direction.md` is written (`prompts/06b-direct.md`). Write one script at a time.
 
 ## Do this
 
-1. Read the features of this episode in the study: their steps, and above all their rules.
+1. Read the direction, and the features of this episode in the study: their steps, and above all their rules. The script does what the direction says. If the real page makes that impossible, change the direction first.
 2. Open each page it touches with `pnpm studio look <path> -p <id>`, so you know the names that are really there. For a dialog, add `--open` with the button that opens it.
 3. Read `docs/scenario.md`. Start from `episodes/first-sale/scenario.json`, which uses everything a normal episode needs.
 4. Write the script:
@@ -24,6 +24,14 @@
    ```
 
 7. Look at the picture of every scene. Then fix the script and run it again until it passes.
+8. Draw the storyboard:
+
+   ```bash
+   pnpm studio storyboard <episode>
+   ```
+
+   This paints the main moments of the film on the pictures of the rehearsal, with the real zoom, captions, cursor and colors. Nothing is recorded or rendered, and no voice is bought.
+9. Open `episodes/<episode>/storyboard/storyboard.jpg` and compare it with the direction, picture by picture. Is the eye where the direction wants it? Is anything cut off or covered? Fix the script and draw it again before the person sees it.
 
 ## Writing the captions
 
@@ -48,4 +56,4 @@ If the app itself is wrong (a crash, a wrong total, a text in the wrong language
 
 ## Check
 
-**Done when** `pnpm studio rehearse <episode>` passes, every picture shows what its caption says, and no tip is left that you cannot explain.
+**Done when** `pnpm studio rehearse <episode>` passes, every picture of the storyboard shows what its caption says, and no tip is left that you cannot explain.

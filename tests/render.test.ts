@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 
@@ -8,7 +9,7 @@ const { loadProject } = await import('../core/project/load');
 const { renderPictures } = await import('../core/render');
 const { ScenarioSchema } = await import('../core/schema');
 const { buildTimeline } = await import('../core/video/lib/build-timeline');
-const { sampleEvents, sampleScenario } = await import('../core/video/sample');
+const { SAMPLE_AT, sampleEvents, sampleScenario } = await import('../core/video/sample');
 
 const project = (id: string, language: string, theme: object = {}) => {
   put(join(root, `projects/${id}/project.json`), { schemaVersion: 1, id, name: 'Sample', repo: '.', url: 'http://localhost:3000', language });
@@ -47,6 +48,23 @@ it('draws a film in both directions', async () => {
   const ends = (g: Buffer) => [yellow(g, 0.02, 0.14), yellow(g, 0.86, 0.98)] as const;
   expect(ends(left)[1]).toBeGreaterThan(ends(left)[0] + 20);
   expect(ends(right)[0]).toBeGreaterThan(ends(right)[1] + 20);
+});
+
+it('draws the page from the pictures of a rehearsal, each one from the moment it was taken', async () => {
+  const p = await loadProject('plain');
+  const { timeline } = buildTimeline({ scenario: ScenarioSchema.parse(sampleScenario('ltr', 'plain')), events: sampleEvents('ltr'), projectId: 'plain', dir: 'ltr', doneText: 'Done.', inputsHash: 'x' });
+  const file = (color: string) => `rehearsal/moments/${color}.png`;
+  for (const color of ['red', 'blue']) {
+    mkdirSync(join(root, 'episodes/sample/rehearsal/moments'), { recursive: true });
+    execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', `color=${color}:s=1280x720`, '-frames:v', '1', join(root, 'episodes/sample', file(color))]);
+  }
+  timeline.screen = { kind: 'pictures', pictures: [{ file: file('red'), atMs: 0 }, { file: file('blue'), atMs: SAMPLE_AT.save }] };
+  const proof = timeline.scenes.find((s) => s.kind === 'proof')!;
+  const shots = [timeline.clicks[0]!.frame - 2, proof.from + 20].map((frame, i) => ({ frame, file: join(root, `picture-${i}.png`) }));
+  await renderPictures({ name: 'pictures', project: p, timeline, shots });
+  const colors = shots.map((s) => [...execFileSync('ffmpeg', ['-v', 'error', '-i', s.file, '-vf', 'crop=40:40:1000:300,scale=1:1,format=rgb24', '-f', 'rawvideo', '-'])]);
+  expect(colors[0]![0]).toBeGreaterThan(colors[0]![2]! + 60);
+  expect(colors[1]![2]).toBeGreaterThan(colors[1]![0]! + 60);
 });
 
 it('puts the small signs around the words of the opening, and never around a step', async () => {

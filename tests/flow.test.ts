@@ -7,8 +7,8 @@ const { edit, put, remove } = await import('./workspace');
 const { LABELS, rawEvents, rawScenario } = await import('./fixtures');
 const { outputFile } = await import('../core/files');
 const { updateBoard, BOARD } = await import('../core/flow/board');
-const { readProgress } = await import('../core/flow/progress');
-const { approve, redo, runEpisode } = await import('../core/flow/run');
+const { readProgress, saveProgress } = await import('../core/flow/progress');
+const { approve, makeStoryboard, redo, runEpisode } = await import('../core/flow/run');
 const { readEpisode } = await import('../core/flow/stages');
 const { loadProject } = await import('../core/project/load');
 const { episodeLines } = await import('../core/voice/narration');
@@ -27,6 +27,12 @@ const studio = async (o: { failed?: string[][] } = {}) => {
   const did: string[] = [];
   const work: Work = {
     rehearse: async () => { did.push('rehearse'); return { pictures: [] }; },
+    storyboard: async (id) => {
+      did.push('storyboard');
+      const sheet = `episodes/${id}/storyboard/storyboard.jpg`;
+      put(join(root, sheet), 'pictures');
+      return sheet;
+    },
     cost: async () => 321,
     record: async () => {
       did.push('record');
@@ -69,11 +75,11 @@ beforeEach(() => {
 });
 afterAll(() => remove(root));
 
-it('proves the steps, then stops at the script with its words and its price, before anything is filmed or paid for', async () => {
+it('proves the steps and draws them, then stops with the words and the price, before anything is filmed or paid for', async () => {
   const { run, did } = await studio();
   const state = await runEpisode(run);
   expect(state.next).toBe('scriptApproval');
-  expect(did).toEqual(['rehearse']);
+  expect(did).toEqual(['rehearse', 'storyboard']);
   expect(state.progress.cost!.credits).toBe(321);
   expect(state.script!.find((l) => l.scene === 'open')).toEqual({ scene: 'open', shown: 'Press New item', said: 'Press New item' });
 });
@@ -86,15 +92,15 @@ it('goes from the approved script to the finished file, and stops once for a per
   await approve(run, 'film', owner);
   expect((await runEpisode(run)).next).toBeNull();
   await runEpisode(run);
-  expect(did).toEqual(['rehearse', 'record', 'voice 7 up to 400', 'film', 'check', 'release']);
+  expect(did).toEqual(['rehearse', 'storyboard', 'record', 'voice 7 up to 400', 'film', 'check', 'release']);
 });
 
 it('runs straight through without a voice and without approvals', async () => {
   settings({ sound: 'silent', approvals: false });
   const { run, did } = await studio();
   const state = await runEpisode(run);
-  expect([state.next, state.stages]).toEqual([null, ['script', 'rehearsal', 'recording', 'film', 'checks', 'release']]);
-  expect(did).toEqual(['rehearse', 'record', 'film', 'check', 'release']);
+  expect([state.next, state.stages]).toEqual([null, ['script', 'rehearsal', 'storyboard', 'recording', 'film', 'checks', 'release']]);
+  expect(did).toEqual(['rehearse', 'storyboard', 'record', 'film', 'check', 'release']);
 });
 
 it('goes on from the stage that broke, and pays for nothing twice', async () => {
@@ -104,23 +110,84 @@ it('goes on from the stage that broke, and pays for nothing twice', async () => 
   await expect(runEpisode({ ...run, work: { ...run.work, film: () => Promise.reject(new Error('Out of memory')) } })).rejects.toThrow('Out of memory');
   expect(readProgress(ID).stopped).toMatchObject({ stage: 'film', reason: 'Out of memory' });
   await runEpisode(run);
-  expect(did).toEqual(['rehearse', 'record', 'voice 7 up to 400', 'film', 'check']);
+  expect(did).toEqual(['rehearse', 'storyboard', 'record', 'voice 7 up to 400', 'film', 'check']);
   expect(readProgress(ID).stopped).toBeUndefined();
 });
 
-it.each<[string, (s: any) => void, string[]]>([
-  ['the camera changes', (s) => { s.steps[0].camera.zoom = 1.2; }, ['film', 'check']],
-  ['a step takes longer', (s) => { s.steps[0].minHoldMs = 900; }, ['film', 'check']],
-  ['a step does something else', (s) => { s.steps[1].value = 'y'; }, ['rehearse', 'record', 'film', 'check']],
-])('does again only what is needed when %s', async (_, change, expected) => {
+it('films again without asking when a step only stays longer, because the pictures are the same', async () => {
+  const { run, did } = await studio();
+  await runEpisode(run);
+  await approve({ ...run, maxCredits: 400 }, 'script', owner);
+  await runEpisode(run);
+  did.length = 0;
+  script((s) => { s.steps[0].minHoldMs = 900; });
+  await runEpisode(run);
+  expect(did).toEqual(['film', 'check']);
+});
+
+it.each<[string, (s: any) => void, string[], string[]]>([
+  ['the camera changes', (s) => { s.steps[0].camera.zoom = 1.2; }, ['storyboard'], ['film', 'check']],
+  ['a step does something else', (s) => { s.steps[1].value = 'y'; }, ['rehearse', 'storyboard'], ['record', 'film', 'check']],
+])('shows new pictures and asks again when %s, and then does only what is needed', async (_, change, before, after) => {
   const { run, did } = await studio();
   await runEpisode(run);
   await approve({ ...run, maxCredits: 400 }, 'script', owner);
   await runEpisode(run);
   did.length = 0;
   script(change);
+  expect((await runEpisode(run)).next).toBe('scriptApproval');
+  expect(did).toEqual(before);
+  await approve({ ...run, maxCredits: 400 }, 'script', owner);
+  did.length = 0;
   await runEpisode(run);
-  expect(did).toEqual(expected);
+  expect(did).toEqual(after);
+});
+
+it('draws the pictures again when they are not on this computer, and keeps the yes to them', async () => {
+  const { run, did } = await studio();
+  await runEpisode(run);
+  const sheet = join(root, readProgress(ID).storyboard!.sheet);
+  remove(sheet);
+  expect((await runEpisode(run)).next).toBe('scriptApproval');
+  expect(did).toEqual(['rehearse', 'storyboard', 'storyboard']);
+  await approve({ ...run, maxCredits: 400 }, 'script', owner);
+  remove(sheet);
+  await runEpisode(run);
+  expect(did).toEqual(['rehearse', 'storyboard', 'storyboard', 'storyboard', 'record', 'voice 7 up to 400', 'film', 'check']);
+});
+
+it('asks for a new yes to the pictures when the look changes before anything was filmed', async () => {
+  const { run } = await studio();
+  await runEpisode(run);
+  await approve({ ...run, maxCredits: 400 }, 'script', owner);
+  edit(join(root, 'projects/p/theme.json'), (t) => { t.accent = '#1F6F4A'; });
+  expect((await readEpisode(ID, await loadProject('p'))).next).toBe('storyboard');
+});
+
+it('leaves an episode alone that was finished before there were storyboards, until something in it changes', async () => {
+  const { run, did } = await studio();
+  await runEpisode(run);
+  await approve({ ...run, maxCredits: 400 }, 'script', owner);
+  await runEpisode(run);
+  await approve(run, 'film', owner);
+  await runEpisode(run);
+  const { storyboard: _, ...old } = readProgress(ID).scriptApproval!;
+  saveProgress(ID, { storyboard: undefined, scriptApproval: old });
+  did.length = 0;
+  expect((await runEpisode(run)).next).toBeNull();
+  expect(did).toEqual([]);
+  script((s) => { s.steps[0].camera.zoom = 1.2; });
+  expect((await runEpisode(run)).next).toBe('scriptApproval');
+  expect(did).toEqual(['storyboard']);
+});
+
+it('draws the pictures by themselves and never goes on to the recording, even without approvals', async () => {
+  settings({ sound: 'silent', approvals: false });
+  const { run, did } = await studio();
+  expect(await makeStoryboard(run)).toBe('episodes/sample/storyboard/storyboard.jpg');
+  await makeStoryboard(run);
+  expect(did).toEqual(['rehearse', 'storyboard', 'storyboard']);
+  expect((await readEpisode(ID, run.project)).next).toBe('recording');
 });
 
 it('asks again when a word changes, and then pays for that sentence only', async () => {
@@ -133,7 +200,7 @@ it('asks again when a word changes, and then pays for that sentence only', async
   expect((await runEpisode(run)).next).toBe('scriptApproval');
   await approve({ ...run, maxCredits: 50 }, 'script', owner);
   await runEpisode(run);
-  expect(did).toEqual(['rehearse', 'voice 1 up to 50', 'film', 'check']);
+  expect(did).toEqual(['rehearse', 'storyboard', 'voice 1 up to 50', 'film', 'check']);
 });
 
 it('never shows a person a film that failed its checks', async () => {
@@ -158,7 +225,7 @@ it('drops the approval of a film that was made again, or that got a new look', a
   expect((await runEpisode(run)).next).toBe('filmApproval');
   expect(did).toEqual(['film', 'check']);
   edit(join(root, 'projects/p/theme.json'), (t) => { t.accent = '#1F6F4A'; });
-  expect((await readEpisode(ID, await loadProject('p'))).next).toBe('film');
+  expect((await readEpisode(ID, await loadProject('p'))).next).toBe('storyboard');
 });
 
 it('refuses an approval signed by a program, or paid speech without a limit', async () => {
@@ -176,6 +243,7 @@ it('shows it all on one page, with the command that says yes', async () => {
   await updateBoard();
   const page = readFileSync(BOARD, 'utf8');
   expect(page).toContain('pnpm studio approve sample script --spend 321');
+  expect(page).toContain('src="../episodes/sample/storyboard/storyboard.jpg"');
   expect(page).toContain('Is &#60;b&#62;this&#60;/b&#62; safe?');
   expect(page).not.toMatch(/https?:\/\//);
 });

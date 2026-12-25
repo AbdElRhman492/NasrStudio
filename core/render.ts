@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { renderMedia, renderStill, selectComposition } from '@remotion/renderer';
+import { openBrowser, renderMedia, renderStill, selectComposition } from '@remotion/renderer';
 import { prepareBundle } from './bundle';
 import { CACHE, assertReplaceable, fileHash, outputFile, remove, shown, timelineFile, writeJson, type Cut } from './files';
 import { assertRoomToWork, renderTabs } from './preflight';
@@ -69,9 +69,15 @@ export const renderVideo = async (o: { id: string; project: Project; timeline: T
 export const renderPictures = async (o: { name: string; project: Project; timeline: Timeline; shots: { frame: number; file: string }[] }): Promise<void> => {
   const serveUrl = await prepareBundle(o.name, o.project, o.timeline);
   const inputProps = { look: o.project.look, timeline: o.timeline };
-  const composition = await selectComposition({ serveUrl, id: EPISODE_ID, inputProps });
-  for (const { frame, file } of o.shots) {
-    mkdirSync(dirname(file), { recursive: true });
-    await renderStill({ serveUrl, composition, inputProps, frame, output: file, imageFormat: 'png' });
+  // One browser for all of them. Opening a new one for each picture takes longer than drawing it.
+  const browser = await openBrowser('chrome');
+  try {
+    const composition = await selectComposition({ serveUrl, id: EPISODE_ID, inputProps, puppeteerInstance: browser });
+    for (const { frame, file } of o.shots) {
+      mkdirSync(dirname(file), { recursive: true });
+      await renderStill({ serveUrl, composition, inputProps, frame, output: file, imageFormat: 'png', puppeteerInstance: browser });
+    }
+  } finally {
+    await browser.close({ silent: true });
   }
 };

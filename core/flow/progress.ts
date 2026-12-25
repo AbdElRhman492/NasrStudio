@@ -15,8 +15,10 @@ const Approval = { by: ReviewerSchema, words: z.string().min(1), at };
 export const ProgressSchema = z.strictObject({
   schemaVersion: z.literal(1),
   rehearsal: z.strictObject({ script: z.string(), pictures: z.array(z.string()), revision: z.string().optional(), at }).optional(),
+  /** What the pictures were drawn from: the script and the look, and the rehearsal they show. */
+  storyboard: z.strictObject({ script: z.string(), rehearsal: at, sheet: z.string(), at }).optional(),
   cost: z.strictObject({ script: z.string(), credits: z.number().int().min(0) }).optional(),
-  scriptApproval: z.strictObject({ script: z.string(), maxCredits: z.number().int().min(0), ...Approval }).optional(),
+  scriptApproval: z.strictObject({ script: z.string(), maxCredits: z.number().int().min(0), /** The pictures the person saw. Missing in episodes from before there were storyboards. */ storyboard: z.string().optional(), ...Approval }).optional(),
   recording: z.strictObject({ steps: z.string(), at }).optional(),
   film: z.strictObject({ inputs: z.string(), video: z.string(), seconds: z.number().positive(), at }).optional(),
   checks: z.strictObject({ video: z.string(), failed: z.array(z.string()), at }).optional(),

@@ -18,7 +18,8 @@ That one runs all the others and stops whenever a decision is yours. If you woul
 | 4 | [Verify the study](04-verify.md) | The same study after a second, suspicious look | `pnpm studio study` |
 | 5 | [Match the look](05-theme.md) | Your colors, font and logo on every film | `pnpm studio theme` |
 | 6 | [Plan the episodes](06-plan.md) | Series and episodes that cover every feature | `pnpm studio plan` |
-| 7 | [Write the scripts](07-scripts.md) | One script per episode, proven on the real screens | `pnpm studio rehearse <episode>` |
+| 6b | [Direct the episode](06b-direct.md) | One page that says how the film moves and where the eye goes | You see it in the storyboard |
+| 7 | [Write the scripts](07-scripts.md) | One script per episode, proven on the real screens, and its storyboard in pictures | `pnpm studio storyboard <episode>` |
 | 8 | [Make the films](08-film.md) | Finished videos with subtitles | `pnpm studio episode <episode>` |
 | 9 | [Add a voice](09-voice.md) (optional) | Speech from ElevenLabs, your own recordings, or any program | `pnpm studio voice:cost <episode>` |
 | 10 | [Review a film](10-review.md) | A list of what to fix, or a film worth publishing | `pnpm studio qa <episode>` |
@@ -33,7 +34,7 @@ The agent stops and asks you for these, and only these:
 1. **Which app to film, and with which test account.** You write the password in `.env` yourself.
 2. **Open questions.** Things the code does not answer.
 3. **The plan.** Which episodes, in which order.
-4. **Each script,** before anything is filmed.
+4. **Each storyboard,** the script as pictures, before anything is filmed.
 5. **Money.** A paid voice always needs a limit from you, in credits.
 6. **Each film,** before the finished file is made.
 

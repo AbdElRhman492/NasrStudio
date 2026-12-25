@@ -52,7 +52,7 @@ const setStorage = (page: Page, storage: Project['storage']) =>
   }, storage);
 
 /** Opens the app the way the film will see it: right host, right language, signed in, with the clutter gone. */
-export const openApp = async (o: { project: Project; viewport?: Viewport; as?: string; browserArgs?: string[]; beforePages?: (page: Page) => Promise<void> }): Promise<OpenApp> => {
+export const openApp = async (o: { project: Project; viewport?: Viewport; as?: string; browserArgs?: string[]; /** Pixels for each pixel of the page, in pictures. A recording sets its own scale. */ sharpness?: number; beforePages?: (page: Page) => Promise<void> }): Promise<OpenApp> => {
   const { project, as, viewport = project.viewport } = o;
   const base = (await project.adapter.start?.()) ?? project.url;
   let browser: Browser | undefined;
@@ -65,7 +65,7 @@ export const openApp = async (o: { project: Project; viewport?: Viewport; as?: s
     assertAllowedHost(base, project.testHosts);
     browser = await launchBrowser({ args: o.browserArgs ?? [] });
     const { width, height } = viewport;
-    const page = await openPage(browser, { viewport: { width, height }, locale: project.language, timezoneId: project.timezone });
+    const page = await openPage(browser, { viewport: { width, height }, ...(o.sharpness ? { deviceScaleFactor: o.sharpness } : {}), locale: project.language, timezoneId: project.timezone });
     const host = guardNavigation(page, project.testHosts);
     if (project.hide.length > 0) await hideThings(page, project.hide);
     if (Object.keys(project.storage.local).length + Object.keys(project.storage.session).length > 0) await setStorage(page, project.storage);

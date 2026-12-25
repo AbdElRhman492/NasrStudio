@@ -6,6 +6,7 @@ node_modules/
 # Recordings and rendered videos are heavy and can be made again.
 episodes/*/raw/
 episodes/*/rehearsal/
+episodes/*/storyboard/
 episodes/*/exports/
 episodes/*/audio/*
 !episodes/*/audio/import/

@@ -13,7 +13,9 @@ import { episodeLines, narrate, type NarrationRun } from '../voice/narration';
 import { quote } from '../voice/takes';
 import { IMPORT, readVoice } from '../voice/voices';
 import type { Work } from './run';
-import { releaseFile } from './stages';
+import { saveProgress } from './progress';
+import { rehearsalHash, releaseFile } from './stages';
+import { canDraw, drawStoryboard } from './storyboard';
 
 /** The data goes back to its start before each take and after it. A take that worked is not lost because the second reset failed. */
 export const onFreshData = async <T>(project: Project, work: () => Promise<T>): Promise<T> => {
@@ -34,10 +36,15 @@ export const voiceOf = (project: Project, asked?: string): string => {
 /** The real work of each stage, made of the same commands you can run by hand. */
 export const studioWork = (project: Project): Work => {
   const say = (id: string, maxCredits?: number): Promise<NarrationRun> => narrate({ id, project, voiceId: voiceOf(project), maxCredits });
+  const rehearsed = async (id: string) => {
+    const { pictures, revision } = await onFreshData(project, () => rehearse({ scenario: readScenario(id), project, dir: episodeDir(id) }));
+    return { pictures: pictures.map(shown), ...(revision ? { revision } : {}) };
+  };
   return {
-    rehearse: async (id) => {
-      const { pictures, revision } = await onFreshData(project, () => rehearse({ scenario: readScenario(id), project, dir: episodeDir(id) }));
-      return { pictures: pictures.map(shown), ...(revision ? { revision } : {}) };
+    rehearse: rehearsed,
+    storyboard: async (id) => {
+      if (!canDraw(id)) saveProgress(id, { rehearsal: { script: rehearsalHash(readScenario(id)), ...(await rehearsed(id)), at: new Date().toISOString() } });
+      return shown(await drawStoryboard(id, project));
     },
     cost: async (id) => {
       const voiceId = voiceOf(project);

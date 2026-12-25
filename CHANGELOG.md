@@ -2,6 +2,10 @@
 
 ## Not released yet
 
+- Storyboards: every episode is shown as pictures, with the real screens, camera, captions and colors, and a person says yes to them before anything is recorded or paid for. `pnpm studio storyboard <episode>` draws one by itself
+- A new prompt, `06b-direct.md`, and `/studio-direct`: the direction of an episode is written before its script
+- `/studio` reads all the prompts before it starts
+- A change of the camera, the effects or the theme now asks for a new yes, because the pictures are different. Episodes that are already filmed stay finished until something in them changes
 - The prompts and the guide say that an app needs a `reset` command before its first rehearsal, and what happens without one
 
 ## 0.1.0
