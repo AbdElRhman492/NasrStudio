@@ -85,7 +85,7 @@ A few minutes later there is a finished film in `releases/first-sale/`. If this 
 
 - Run it on this computer, or on a test server, **with made-up data**. The studio presses real buttons and saves real records.
 - Have a test account ready.
-- If there is a command that puts the test data back, keep it at hand. Every film then starts from the same place.
+- Have a command that puts the test data back. Trying a script saves real records, and the recording after it stops if they are still there. The studio runs the command by itself before and after every take, once it is under [`reset`](project-file.md) in the project file. If your app has none, your agent can suggest one.
 
 ## 4. Start the agent
 
